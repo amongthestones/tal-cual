@@ -29,7 +29,7 @@ final class Dictation {
             case .microphone: "Needs microphone access"
             case .inputMonitoring: "Needs Input Monitoring"
             case .accessibility: "Needs Accessibility"
-            case .needsRestart: "Restart Vocal to finish setup"
+            case .needsRestart: "Restart Recado to finish setup"
             case .noModel: "Model not found"
             case .modelFailed(let reason): "Model didn't load: \(reason)"
             case .microphoneFailed: "Microphone didn't start"
@@ -56,11 +56,27 @@ final class Dictation {
             onChange()
         }
     }
+    /// Whether the listening panel appears while recording.
+    var showPanel: Bool {
+        didSet { UserDefaults.standard.set(showPanel, forKey: "showPanel") }
+    }
+    /// How loud the microphone is right now, 0 to 1.
+    var level: Float { recorder.level }
+
     var removeFillers: Bool {
         didSet { UserDefaults.standard.set(removeFillers, forKey: "removeFillers") }
     }
 
     @ObservationIgnored var onChange: () -> Void = {}
+    /// Receives the text of a dictation that becomes a note.
+    @ObservationIgnored var onNote: (String) -> Void = { _ in }
+    /// Whether a dictation started with the key should become a note instead of being pasted.
+    @ObservationIgnored var wantsNote: () -> Bool = { false }
+    /// Whether the recording in progress becomes a note.
+    private(set) var makingNote = false
+    var handsFree: Bool {
+        if case .listening(true, _) = state { true } else { false }
+    }
 
     @ObservationIgnored private let recorder = Recorder()
     @ObservationIgnored private let transcriber = Transcriber()
@@ -74,6 +90,7 @@ final class Dictation {
 
     init() {
         key = UserDefaults.standard.string(forKey: "key").flatMap(TriggerKey.init) ?? .fn
+        showPanel = UserDefaults.standard.object(forKey: "showPanel") as? Bool ?? true
         removeFillers = UserDefaults.standard.bool(forKey: "removeFillers")
     }
 
@@ -99,6 +116,40 @@ final class Dictation {
                 waitForKeyboardPermissions()
             }
         }
+    }
+
+    /// Starts listening hands-free for a note. The key, `finish()` or Esc ends it.
+    func newNote() {
+        guard state == .ready else { return }
+        perform(logic.startHandsFree(), note: true)
+    }
+
+    /// Ends a hands-free dictation, like pressing the key.
+    func finish() {
+        guard handsFree else { return }
+        perform(logic.press(at: ProcessInfo.processInfo.systemUptime))
+    }
+
+    func cancel() {
+        perform(logic.escape())
+    }
+
+    /// Makes a note from an audio file, for checking notes without the microphone.
+    func makeNote(from file: URL) throws {
+        let audio = try AVAudioFile(forReading: file)
+        guard state == .ready,
+              let buffer = AVAudioPCMBuffer(pcmFormat: audio.processingFormat, frameCapacity: AVAudioFrameCount(audio.length)) else { return }
+        try audio.read(into: buffer)
+        guard let channels = buffer.floatChannelData else { return }
+        let samples = Array(UnsafeBufferPointer(start: channels[0], count: Int(buffer.frameLength)))
+        write(samples, sampleRate: audio.processingFormat.sampleRate, galician: false, note: true)
+    }
+
+    /// Listens for a few seconds and throws the recording away, for checking the panel.
+    func showListening(seconds: Double) {
+        guard state == .ready, (try? recorder.start()) != nil else { return }
+        state = .listening(handsFree: true, galician: false)
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds) { [weak self] in self?.perform(.cancel) }
     }
 
     /// Tries again after a problem, from the menu.
@@ -143,7 +194,7 @@ final class Dictation {
                 guard self.keyboardReady() else { return }
                 timer.invalidate()
                 self.permissionTimer = nil
-                // The permissions arrived while Vocal was running; a tap made
+                // The permissions arrived while Recado was running; a tap made
                 // earlier may be deaf, so make a fresh one.
                 self.keyWatcher?.restart()
                 self.state = .loading
@@ -209,7 +260,7 @@ final class Dictation {
         perform(action)
     }
 
-    private func perform(_ action: PressAction) {
+    private func perform(_ action: PressAction, note: Bool = false) {
         switch action {
         case .none:
             break
@@ -232,6 +283,7 @@ final class Dictation {
             // a beat after the press, so the modifier can come slightly late.
             let flags = CGEventSource.flagsState(.combinedSessionState)
             recordingGalician = galicianReady && !flags.intersection(key.galicianModifiers).isEmpty
+            makingNote = note || wantsNote()
             state = .listening(handsFree: logic.mode == .handsFree, galician: recordingGalician)
         case .cancel:
             _ = recorder.stop()
@@ -243,29 +295,38 @@ final class Dictation {
                 state = .ready
                 return
             }
-            state = .transcribing
-            let peak = samples.reduce(Float(0)) { max($0, abs($1)) }
-            Storage.appendToLog(String(format: "recorded %.1f s at %.0f Hz, peak %.3f", Double(samples.count) / sampleRate, sampleRate, peak))
-            Task {
-                let raw: String
-                do {
-                    raw = recordingGalician
-                        ? try await galician.transcribe(samples: samples, sampleRate: sampleRate)
-                        : try await transcriber.transcribe(samples: samples, sampleRate: sampleRate)
-                    Storage.appendToLog("transcript: \(raw.count) characters")
-                } catch {
-                    raw = ""
-                    Storage.appendToLog("transcription failed: \(error)")
-                }
-                let rules = TextRules(replacements: Storage.loadReplacements(), removeFillers: removeFillers)
-                let text = rules.apply(to: raw)
-                if !text.isEmpty {
-                    lastText = text
+            write(samples, sampleRate: sampleRate, galician: recordingGalician, note: makingNote)
+        }
+    }
+
+    /// Transcribes a recording, then pastes it or makes it a note.
+    private func write(_ samples: [Float], sampleRate: Double, galician inGalician: Bool, note: Bool) {
+        state = .transcribing
+        let peak = samples.reduce(Float(0)) { max($0, abs($1)) }
+        Storage.appendToLog(String(format: "recorded %.1f s at %.0f Hz, peak %.3f", Double(samples.count) / sampleRate, sampleRate, peak))
+        Task {
+            let raw: String
+            do {
+                raw = inGalician
+                    ? try await galician.transcribe(samples: samples, sampleRate: sampleRate)
+                    : try await transcriber.transcribe(samples: samples, sampleRate: sampleRate)
+                Storage.appendToLog("transcript: \(raw.count) characters")
+            } catch {
+                raw = ""
+                Storage.appendToLog("transcription failed: \(error)")
+            }
+            let rules = TextRules(replacements: Storage.loadReplacements(), removeFillers: removeFillers)
+            let text = rules.apply(to: raw)
+            if !text.isEmpty {
+                lastText = text
+                if note {
+                    onNote(text)
+                } else {
                     Paster.paste(text)
                     Storage.appendToHistory(text)
                 }
-                state = .ready
             }
+            state = .ready
         }
     }
 }
@@ -279,10 +340,10 @@ enum Permissions {
         }
     }
 
-    /// Input Monitoring lets Vocal see the key.
+    /// Input Monitoring lets Recado see the key.
     static var hasInputMonitoring: Bool { CGPreflightListenEventAccess() }
 
-    /// Accessibility lets Vocal press ⌘V. `AXIsProcessTrusted` updates as soon
+    /// Accessibility lets Recado press ⌘V. `AXIsProcessTrusted` updates as soon
     /// as the switch is turned on, without a relaunch.
     static var hasAccessibility: Bool { AXIsProcessTrusted() || CGPreflightPostEventAccess() }
 

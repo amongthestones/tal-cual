@@ -1,12 +1,16 @@
-# Vocal
+# Recado
 
 A Mac dictation app: hold a key, talk, let go, and the text lands where the cursor is (Slack, Mail, a terminal, a text editor). Everything runs on the Mac. No audio or text leaves it, no account, no subscription.
 
 It writes down exactly what you said. There's no AI step that rewrites or "cleans up" your words; the only changes are the ones you set up yourself (replacements, and optionally removing "uh" and "um").
 
+There's also an [iPhone and iPad app](ios/README.md) for spoken notes, which you build and install yourself.
+
+Recado was called Vocal until version 0.3. The new app keeps your history, replacements, models and permissions.
+
 ## Languages
 
-Built in, with no setting to change: Vocal works out which of these you're speaking.
+Built in, with no setting to change: Recado works out which of these you're speaking.
 
 > English, Spanish, Bulgarian, Croatian, Czech, Danish, Dutch, Estonian, Finnish, French, German, Greek, Hungarian, Italian, Latvian, Lithuanian, Maltese, Polish, Portuguese, Romanian, Russian, Slovak, Slovenian, Swedish and Ukrainian.
 
@@ -16,30 +20,30 @@ English and Spanish are the ones tested most, including Spanish words and place 
 
 ## Download
 
-Get **Vocal-x.y.z.zip** from [Releases](https://github.com/amongthestones/vocal/releases/latest), unzip it and drag **Vocal** to Applications. It's signed with a Developer ID and notarized by Apple, so it opens like any other app. The speech model for the built-in languages is inside it (that's why the download is about 560 MB), so Vocal doesn't need the internet. The one exception is the optional Galician model, downloaded only when you ask for it.
+Get **Recado-x.y.z.zip** from [Releases](https://github.com/amongthestones/recado/releases/latest), unzip it and drag **Recado** to Applications. It's signed with a Developer ID and notarized by Apple, so it opens like any other app. The speech model for the built-in languages is inside it (that's why the download is about 560 MB), so Recado doesn't need the internet. The one exception is the optional Galician model, downloaded only when you ask for it.
 
 Needs macOS 15 or later on a Mac with Apple Silicon (M1 or newer).
 
 ## First launch
 
-Vocal lives in the menu bar (a waveform icon); it has no Dock icon or window. On first launch it asks for three permissions, one at a time:
+Recado lives in the menu bar (a waveform icon); its Dock icon only shows while the notes window is open. On first launch it asks for three permissions, one at a time:
 
 1. **Microphone**, to hear you. Click Allow.
-2. **Input Monitoring**, to notice when you hold the key. macOS opens System Settings; turn on Vocal.
-3. **Accessibility**, to paste the text with ⌘V. Turn on Vocal in the same way.
+2. **Input Monitoring**, to notice when you hold the key. macOS opens System Settings; turn on Recado.
+3. **Accessibility**, to paste the text with ⌘V. Turn on Recado in the same way.
 
-Vocal notices each switch by itself. If macOS asks you to quit and reopen Vocal, or the menu says **Restart Vocal to finish setup**, choose **Restart Vocal** in the menu. When the menu bar icon is a plain waveform, it's ready: click into any text field, hold Globe (fn), talk, and let go.
+Recado notices each switch by itself. If macOS asks you to quit and reopen Recado, or the menu says **Restart Recado to finish setup**, choose **Restart Recado** in the menu. When the menu bar icon is a plain waveform, it's ready: click into any text field, hold Globe (fn), talk, and let go.
 
 ## Build from source
 
-You need the Xcode command line tools with Swift 6.2 (`xcode-select --install`, or Xcode 26).
+You need the Xcode command line tools with Swift 6.2 (`xcode-select --install`, or Xcode 26). The dark icon needs the full Xcode; without it you get the light one.
 
 ```sh
-git clone https://github.com/amongthestones/vocal.git
-cd vocal
-./scripts/install-model.sh    # downloads the speech model once (about 630 MB) into ~/Library/Application Support/Vocal
-./scripts/package-app.sh      # builds, signs and installs /Applications/Vocal.app
-open /Applications/Vocal.app
+git clone https://github.com/amongthestones/recado.git
+cd recado
+./scripts/install-model.sh    # downloads the speech model once (about 630 MB) into ~/Library/Application Support/Recado
+./scripts/package-app.sh      # builds, signs and installs /Applications/Recado.app
+open /Applications/Recado.app
 ```
 
 `package-app.sh` signs with your Developer ID or Apple Development certificate if you have one, so macOS keeps the permissions across rebuilds. Without one it signs ad hoc, and you'll have to grant the permissions again after each rebuild. `swift test` runs the tests.
@@ -49,56 +53,67 @@ open /Applications/Vocal.app
 - **Hold Globe (fn)**, talk, let go. Recording starts after a beat (0.25 s); the text is pasted where the cursor is.
 - **Hold Globe with Option or Control** for Galician, once its model is downloaded. The menu says "Listening (Galician)…".
 - **Double-press Globe** for hands-free. Press it again to stop, or Esc to cancel.
-- A quick tap never starts Vocal, so Globe keeps its macOS job (switching the keyboard, emoji). Globe with another key (a shortcut) cancels too.
+- A quick tap never starts Recado, so Globe keeps its macOS job (switching the keyboard, emoji). Globe with another key (a shortcut) cancels too.
+- A small panel at the bottom of the screen shows your voice level while it listens, and tells you when the microphone sends no sound (a closed MacBook lid, for example). You can turn it off in Settings.
 - The menu bar icon shows the state: waveform (ready), filled waveform circle (listening; macOS adds its own mic indicator), dots (writing it out), triangle (something needs fixing; the menu says what).
 
-If macOS also acts on Globe after a long hold, set System Settings > Keyboard > Press Globe key to: Do Nothing, or switch Vocal's key to right Option or right Command in Settings.
+If macOS also acts on Globe after a long hold, set System Settings > Keyboard > Press Globe key to: Do Nothing, or switch Recado's key to right Option or right Command in Settings.
+
+### Notes
+
+Choose **New Note** in the menu, or ⌘N in the notes window, and talk. Press the dictation key or **Finish** to stop, or Esc to cancel. Instead of being pasted, the text is saved as a note, and the notes window opens on it. Holding the key while that window is in front, with no cursor in a note, makes a note too.
+
+**Notes** opens the window: every note by day, with search. Click into a note to edit it. Each one is a Markdown file named by date, so you can also open them in any text editor. Deleted notes go to the Trash.
+
+<img src="docs/notes.png" alt="Recado's notes window: a sidebar of notes by day with search, and the selected note" width="640">
 
 ### Menu
 
 - **Status**, with the key drawn as its SF Symbol.
+- **New Note** and **Notes** (see above).
 - **Copy Last Dictation**: for when the paste went to the wrong place.
-- **Open History**: every dictation, one per line with the time.
+- **Open History**: every dictation except notes, one per line with the time.
 - **Settings…** (⌘,)
 
 ### Settings
 
-- **General**: dictation key (Globe, right Option or right Command), the Galician model (download or remove), remove "uh" and "um" (off by default; plain removal of uh, um, erm, hmm, eh and hum), open at login.
-- **Replacements**: a table of what Vocal writes and what you want, for names it can't know ("Coruna" → "Coruña"). Whole words, capitals on the left don't matter, applies to the next dictation. It's saved to `replacements.txt`, which you can also edit by hand (Show File).
+- **General**: dictation key (Globe, right Option or right Command), the Galician model (download or remove), remove "uh" and "um" (off by default; plain removal of uh, um, erm, hmm, eh and hum), the listening panel, open at login.
+- **Replacements**: a table of what Recado writes and what you want, for names it can't know ("Coruna" → "Coruña"). Whole words, capitals on the left don't matter, applies to the next dictation. It's saved to `replacements.txt`, which you can also edit by hand (Show File).
 
 <p>
-  <img src="docs/settings-general.png" alt="Vocal's General settings: dictation key, remove uh and um, open at login" width="420">
-  <img src="docs/settings-replacements.png" alt="Vocal's Replacements settings: a table of what Vocal writes and what you want" width="420">
+  <img src="docs/settings-general.png" alt="Recado's General settings: dictation key, remove uh and um, open at login" width="420">
+  <img src="docs/settings-replacements.png" alt="Recado's Replacements settings: a table of what Recado writes and what you want" width="420">
 </p>
 
-`open /Applications/Vocal.app --args --settings 1` opens straight to a Settings tab (0 General, 1 Replacements), and `--menu` opens the menu bar menu, for checking them after changes.
+`open /Applications/Recado.app --args --settings 1` opens straight to a Settings tab (0 General, 1 Replacements), `--menu` opens the menu bar menu, `--listen` shows the listening panel for a few seconds, and `--notes <folder>` opens the notes window on another folder, for checking them after changes.
 
 ## Files
 
-Everything lives in `~/Library/Application Support/Vocal/`:
+Everything lives in `~/Library/Application Support/Recado/`:
 
 | File | What it is |
 |---|---|
-| `Models/parakeet-ultra/` | The speech model, for builds from source (a downloaded Vocal carries its own) |
+| `Models/parakeet-ultra/` | The speech model, for builds from source (a downloaded Recado carries its own) |
 | `Models/nos-turbo-gl/` | The Galician model, once downloaded |
 | `replacements.txt` | Your find-and-replace rules |
-| `history.txt` | Everything you've dictated |
-| `vocal.log` | State changes and errors, never what you said |
+| `Notes/` | Your notes, one `.md` file each |
+| `history.txt` | Everything you've dictated, except notes |
+| `recado.log` | State changes and errors, never what you said |
 
 ## Troubleshooting
 
-- **Nothing happens when I hold the key.** Open the menu: the first line says what's missing. "Needs Input Monitoring" or "Needs Accessibility" comes with a button to the right page of System Settings. If both switches are on and it still doesn't react, choose Restart Vocal, or quit and open it again.
-- **The switch is on in System Settings, but Vocal still says it needs that permission.** The switch belongs to an older copy of Vocal signed differently (a build from source, say). Select Vocal in that list, remove it with −, then choose Restart Vocal and turn it on again when asked.
-- **It listens, but nothing is pasted.** Check the microphone in System Settings > Sound > Input. On a MacBook with the lid closed, the built-in microphone sends only silence. `vocal.log` (see Files) shows "peak 0.000" when the mic gave silence.
+- **Nothing happens when I hold the key.** Open the menu: the first line says what's missing. "Needs Input Monitoring" or "Needs Accessibility" comes with a button to the right page of System Settings. If both switches are on and it still doesn't react, choose Restart Recado, or quit and open it again.
+- **The switch is on in System Settings, but Recado still says it needs that permission.** The switch belongs to an older copy of Recado signed differently (a build from source, say). Select Recado in that list, remove it with −, then choose Restart Recado and turn it on again when asked.
+- **It listens, but nothing is pasted.** Check the microphone in System Settings > Sound > Input. On a MacBook with the lid closed, the built-in microphone sends only silence. `recado.log` (see Files) shows "peak 0.000" when the mic gave silence.
 - **The text went to the wrong place.** Choose Copy Last Dictation and paste it yourself.
-- **Globe also switches the keyboard or opens emoji.** Quick taps go to macOS on purpose. If macOS acts after a long hold too, set System Settings > Keyboard > Press Globe key to: Do Nothing, or pick right Option or right Command in Vocal's Settings.
+- **Globe also switches the keyboard or opens emoji.** Quick taps go to macOS on purpose. If macOS acts after a long hold too, set System Settings > Keyboard > Press Globe key to: Do Nothing, or pick right Option or right Command in Recado's Settings.
 - **A name keeps coming out wrong.** Add it in Settings > Replacements.
 
 ## Uninstall
 
-1. Quit Vocal from its menu and drag it from Applications to the Trash.
-2. Delete `~/Library/Application Support/Vocal` (your history, replacements and, for builds from source, the model).
-3. In System Settings > Privacy & Security, remove Vocal from Microphone, Input Monitoring and Accessibility.
+1. Quit Recado from its menu and drag it from Applications to the Trash.
+2. Delete `~/Library/Application Support/Recado` (your notes, history, replacements and, for builds from source, the model).
+3. In System Settings > Privacy & Security, remove Recado from Microphone, Input Monitoring and Accessibility.
 
 ## How it works
 
@@ -107,15 +122,20 @@ Everything lives in `~/Library/Application Support/Vocal/`:
 | `KeyWatcher.swift` | Listen-only event tap: sees the trigger key, never blocks or changes keys |
 | `PressLogic.swift` | Hold, tap, double-press and cancel rules (tested) |
 | `Recorder.swift` | Microphone into memory; only runs while recording |
-| `Transcriber.swift` | Parakeet Ultra through FluidAudio (`loadLocal`, never downloads), and the Galician model through WhisperKit (loaded from disk with downloading turned off) |
+| `Transcriber.swift` | Parakeet Ultra through FluidAudio (`loadLocal`, never downloads) |
+| `GalicianTranscriber.swift` | The Galician model through WhisperKit (loaded from disk with downloading turned off) |
 | `GalicianDownload.swift` | The Galician model download: only on request, checked against a SHA-256 fingerprint before it's installed |
 | `TextRules.swift` | Replacements and filler removal (tested) |
 | `Paster.swift` | Copy, ⌘V, then restore the old clipboard |
+| `ListeningPanel.swift` | The panel with your voice level while it listens |
+| `NoteStore.swift` | The note files (shared with the iPhone and iPad app) |
+| `NotesWindow.swift` | The notes window |
+| `MainMenu.swift` | The menus while a Recado window is open |
 | `SettingsWindow.swift` | The Settings window |
 
-The app icon is drawn by `scripts/make-icon.swift` into `Resources/AppIcon.png`; `package-app.sh` turns it into the `.icns`.
+The app icon is `Resources/AppIcon.icon` (light and dark; open it in Icon Composer), shared with the iPhone and iPad app in `ios/`. `Resources/AppIcon.png` is the light one, for builds made without Xcode, and macOS 15 always shows the light one.
 
-**Network.** Vocal's only network request is the Galician model download, made when you click Download in Settings; it fetches a zip from this repo's [Galician model release](https://github.com/amongthestones/vocal/releases/tag/galician-model-1) and checks its fingerprint before installing it. Nothing you say or dictate is ever sent. Both speech libraries load their models from disk only. The app isn't sandboxed (an event tap and posting ⌘V need that), so the guarantee comes from the code rather than a sandbox. To check it yourself: `lsof -a -i -p $(pgrep -x Vocal)` should print nothing.
+**Network.** Recado's only network request is the Galician model download, made when you click Download in Settings; it fetches a zip from this repo's [Galician model release](https://github.com/amongthestones/recado/releases/tag/galician-model-1) and checks its fingerprint before installing it. Nothing you say or dictate is ever sent. Both speech libraries load their models from disk only. The app isn't sandboxed (an event tap and posting ⌘V need that), so the guarantee comes from the code rather than a sandbox. To check it yourself: `lsof -a -i -p $(pgrep -x Recado)` should print nothing.
 
 ## Why Parakeet Ultra
 
@@ -125,11 +145,10 @@ Picked by running real dictation through three models side by side. On recording
 
 - Galician: a faster model, if a Galician Parakeet appears; numbers as digits.
 - FluidAudio's vocabulary boosting, if replacements aren't enough.
-- A sound or visual cue when recording starts.
 
 ## Credits and license
 
-Vocal is MIT licensed (see `LICENSE`).
+Recado is MIT licensed (see `LICENSE`).
 
 - Speech recognition by [FluidAudio](https://github.com/FluidInference/FluidAudio) (Apache 2.0).
 - The model is [Parakeet Ultra](https://huggingface.co/FluidInference/parakeet-ultra-coreml) (CC BY 4.0), Moondream's post-training of NVIDIA's [Parakeet TDT 0.6B v3](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3). It isn't in this repository: `install-model.sh` downloads it for builds from source, and release builds include it.

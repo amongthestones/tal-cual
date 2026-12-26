@@ -2,12 +2,12 @@
 import PackageDescription
 
 let package = Package(
-    name: "Vocal",
+    name: "Recado",
     platforms: [
         .macOS(.v15)
     ],
     products: [
-        .executable(name: "Vocal", targets: ["Vocal"])
+        .executable(name: "Recado", targets: ["Recado"])
     ],
     dependencies: [
         .package(url: "https://github.com/FluidInference/FluidAudio.git", exact: "0.18.0"),
@@ -15,17 +15,17 @@ let package = Package(
     ],
     targets: [
         .executableTarget(
-            name: "Vocal",
+            name: "Recado",
             dependencies: [
                 .product(name: "FluidAudio", package: "FluidAudio"),
                 .product(name: "WhisperKit", package: "WhisperKit")
             ],
-            path: "Sources/Vocal"
+            path: "Sources/Recado"
         ),
         .testTarget(
-            name: "VocalTests",
-            dependencies: ["Vocal"],
-            path: "Tests/VocalTests"
+            name: "RecadoTests",
+            dependencies: ["Recado"],
+            path: "Tests/RecadoTests"
         )
     ],
     swiftLanguageModes: [.v5]

@@ -6,16 +6,24 @@ import AppKit
 final class StatusMenuController: NSObject, NSMenuDelegate {
     private let dictation: Dictation
     private let settings: SettingsWindowController
+    private let panel: ListeningPanelController
+    private let notes: NotesWindowController
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
 
-    init(dictation: Dictation) {
+    init(dictation: Dictation, notesFolder: URL = Storage.notes) {
         self.dictation = dictation
         settings = SettingsWindowController(dictation: dictation)
+        panel = ListeningPanelController(dictation: dictation)
+        notes = NotesWindowController(dictation: dictation, folder: notesFolder)
         super.init()
+        NSApp.mainMenu = MainMenu.make(target: self, newNote: #selector(newNote), settings: #selector(showSettings))
         let menu = NSMenu()
         menu.delegate = self
         item.menu = menu
-        dictation.onChange = { [weak self] in self?.updateIcon() }
+        dictation.onChange = { [weak self] in
+            self?.updateIcon()
+            self?.panel.update()
+        }
         updateIcon()
     }
 
@@ -29,8 +37,8 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         case .transcribing: symbol = "ellipsis"
         case .problem: symbol = "exclamationmark.triangle"
         }
-        let image = NSImage(systemSymbolName: symbol, accessibilityDescription: "Vocal")
-            ?? NSImage(systemSymbolName: "waveform", accessibilityDescription: "Vocal")
+        let image = NSImage(systemSymbolName: symbol, accessibilityDescription: "Recado")
+            ?? NSImage(systemSymbolName: "waveform", accessibilityDescription: "Recado")
         image?.isTemplate = true
         item.button?.image = image
     }
@@ -78,12 +86,12 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
             case .inputMonitoring:
                 menu.addItem(action("Open Input Monitoring Settings…", #selector(openPrivacy)))
                 // macOS often applies this one only after a relaunch.
-                menu.addItem(action("Restart Vocal", #selector(restart)))
+                menu.addItem(action("Restart Recado", #selector(restart)))
             case .accessibility:
                 menu.addItem(action("Open Accessibility Settings…", #selector(openPrivacy)))
-                menu.addItem(action("Restart Vocal", #selector(restart)))
+                menu.addItem(action("Restart Recado", #selector(restart)))
             case .needsRestart:
-                menu.addItem(action("Restart Vocal", #selector(restart)))
+                menu.addItem(action("Restart Recado", #selector(restart)))
             case .noModel:
                 menu.addItem(disabled("Run scripts/install-model.sh, then try again"))
                 menu.addItem(action("Try Again", #selector(retry)))
@@ -93,13 +101,21 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         }
 
         menu.addItem(.separator())
+        if dictation.handsFree {
+            menu.addItem(action(dictation.makingNote ? "Finish Note" : "Finish", #selector(finish)))
+            menu.addItem(action("Cancel", #selector(cancel)))
+        } else if dictation.state == .ready {
+            menu.addItem(action("New Note", #selector(newNote)))
+        }
+        menu.addItem(action("Notes", #selector(showNotes)))
+        menu.addItem(.separator())
         if dictation.lastText != nil {
             menu.addItem(action("Copy Last Dictation", #selector(copyLast)))
         }
         menu.addItem(action("Open History", #selector(openHistory)))
         menu.addItem(action("Settings…", #selector(showSettings), key: ","))
         menu.addItem(.separator())
-        menu.addItem(NSMenuItem(title: "Quit Vocal", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+        menu.addItem(NSMenuItem(title: "Quit Recado", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
     }
 
     private func disabled(_ title: String) -> NSMenuItem {
@@ -112,6 +128,22 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         let entry = NSMenuItem(title: title, action: selector, keyEquivalent: key)
         entry.target = self
         return entry
+    }
+
+    @objc func newNote() {
+        dictation.newNote()
+    }
+
+    @objc func showNotes() {
+        notes.show()
+    }
+
+    @objc private func finish() {
+        dictation.finish()
+    }
+
+    @objc private func cancel() {
+        dictation.cancel()
     }
 
     @objc private func showSettings() {

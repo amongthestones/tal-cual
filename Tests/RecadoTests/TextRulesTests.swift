@@ -1,5 +1,5 @@
 import XCTest
-@testable import Vocal
+@testable import Recado
 
 final class TextRulesTests: XCTestCase {
     func testParseSkipsCommentsAndBadLines() {

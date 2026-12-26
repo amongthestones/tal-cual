@@ -1,0 +1,6 @@
+build/
+*.xcodeproj/
+Info.plist
+.DS_Store
+# Mockups and icon drafts, kept locally.
+design/

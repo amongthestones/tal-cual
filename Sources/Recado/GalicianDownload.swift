@@ -2,20 +2,20 @@ import CryptoKit
 import Foundation
 import Observation
 
-/// Where the optional Galician model comes from: a release of Vocal's own
+/// Where the optional Galician model comes from: a release of Recado's own
 /// GitHub repo, checked against a fingerprint built into the app.
 enum GalicianModel {
-    static let url = URL(string: "https://github.com/amongthestones/vocal/releases/download/galician-model-1/galician-model-1.zip")!
+    static let url = URL(string: "https://github.com/amongthestones/recado/releases/download/galician-model-1/galician-model-1.zip")!
     static let sha256 = "6f16efa84811d39a44f3ccc7aeae397e4432aafefaf770ad20f8b2d907fcb31e"
     static let sizeText = "1.5 GB"
 
-    /// Unzips a checked download into Vocal's model folder. Returns an error message, or nil.
+    /// Unzips a checked download into Recado's model folder. Returns an error message, or nil.
     static func install(zip: URL) -> String? {
         defer { try? FileManager.default.removeItem(at: zip) }
         guard let hash = sha256(of: zip), hash == sha256 else {
             return "The download didn't match its fingerprint, so it wasn't installed."
         }
-        let work = FileManager.default.temporaryDirectory.appendingPathComponent("vocal-galician-\(UUID().uuidString)")
+        let work = FileManager.default.temporaryDirectory.appendingPathComponent("recado-galician-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: work) }
         let ditto = Process()
         ditto.executableURL = URL(fileURLWithPath: "/usr/bin/ditto")
@@ -54,7 +54,7 @@ enum GalicianModel {
 }
 
 /// Downloads the Galician model when the person asks for it in Settings.
-/// This is the only time Vocal uses the network.
+/// This is the only time Recado uses the network.
 @MainActor
 @Observable
 final class GalicianDownload {

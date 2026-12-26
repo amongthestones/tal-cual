@@ -24,7 +24,7 @@ final class SettingsWindowController {
         if window == nil {
             let tabs = NSTabViewController()
             tabs.tabStyle = .toolbar
-            tabs.addTabViewItem(tab("General", symbol: "gearshape", GeneralSettings(dictation: dictation, download: galicianDownload).frame(width: 520, height: 420)))
+            tabs.addTabViewItem(tab("General", symbol: "gearshape", GeneralSettings(dictation: dictation, download: galicianDownload).frame(width: 520, height: 500)))
             tabs.addTabViewItem(tab("Replacements", symbol: "character.cursor.ibeam", ReplacementsSettings(store: replacements).frame(width: 520, height: 420)))
             let window = NSWindow(contentViewController: tabs)
             window.styleMask = [.titled, .closable]
@@ -75,7 +75,7 @@ struct GeneralSettings: View {
             Section {
                 LabeledContent("Galician") { galicianStatus }
             } footer: {
-                Text("\(galicianHint) with the key for Galician. Its model is a separate \(GalicianModel.sizeText) download, the only time Vocal goes online.")
+                Text("\(galicianHint) with the key for Galician. Its model is a separate \(GalicianModel.sizeText) download, the only time Recado goes online.")
                     .foregroundStyle(.secondary)
             }
 
@@ -83,6 +83,13 @@ struct GeneralSettings: View {
                 Toggle("Remove “uh” and “um”", isOn: $dictation.removeFillers)
             } footer: {
                 Text("Takes out uh, um, erm, hmm, eh and hum. Nothing else in what you said is changed.")
+                    .foregroundStyle(.secondary)
+            }
+
+            Section {
+                Toggle("Show a panel while listening", isOn: $dictation.showPanel)
+            } footer: {
+                Text("Shows your voice level at the bottom of the screen, and says so when the microphone sends no sound.")
                     .foregroundStyle(.secondary)
             }
 
@@ -182,14 +189,14 @@ struct ReplacementsSettings: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("For names and words Vocal gets wrong. Whole words only; capitals on the left don't matter. Changes apply to the next dictation.")
+            Text("For names and words Recado gets wrong. Whole words only; capitals on the left don't matter. Changes apply to the next dictation.")
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
 
             VStack(spacing: 0) {
                 Table(store.rows, selection: $selection) {
-                    TableColumn("Vocal writes") { row in
-                        TextField("Vocal writes", text: store.binding(for: row.id, \.heard))
+                    TableColumn("Recado writes") { row in
+                        TextField("Recado writes", text: store.binding(for: row.id, \.heard))
                             .labelsHidden()
                     }
                     TableColumn("You want") { row in

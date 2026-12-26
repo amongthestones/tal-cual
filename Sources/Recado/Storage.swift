@@ -1,16 +1,16 @@
 import Foundation
 
-/// Where Vocal keeps its files: ~/Library/Application Support/Vocal.
+/// Where Recado keeps its files: ~/Library/Application Support/Recado.
 enum Storage {
     static let folder = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        .appendingPathComponent("Vocal", isDirectory: true)
+        .appendingPathComponent("Recado", isDirectory: true)
     /// Parakeet Ultra, for English and Spanish.
     static var model: URL { modelFolder("parakeet-ultra") }
 
     /// Nós's Galician Whisper turbo.
     static var galicianModel: URL { modelFolder("nos-turbo-gl") }
 
-    /// Where a model is installed in Vocal's own folder.
+    /// Where a model is installed in Recado's own folder.
     static func installedModelFolder(_ name: String) -> URL {
         folder.appendingPathComponent("Models/\(name)", isDirectory: true)
     }
@@ -25,10 +25,13 @@ enum Storage {
     static let replacements = folder.appendingPathComponent("replacements.txt")
     static let history = folder.appendingPathComponent("history.txt")
 
+    /// Notes, one Markdown file each.
+    static let notes = folder.appendingPathComponent("Notes", isDirectory: true)
+
     private static let replacementsHeader = """
-        # Vocal replacements: one per line, what the model writes => what you want.
+        # Recado replacements: one per line, what the model writes => what you want.
         # Whole words only. Capitals in the left side don't matter.
-        # Edit here or in Vocal's Settings; changes apply to the next dictation.
+        # Edit here or in Recado's Settings; changes apply to the next dictation.
         # Example: Coruna => Coruña
 
 
@@ -36,10 +39,27 @@ enum Storage {
 
     /// Makes the folder and a starter replacements file on first launch.
     static func prepare() {
+        moveFiles(from: folder.deletingLastPathComponent().appendingPathComponent("Vocal", isDirectory: true), to: folder)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         if !FileManager.default.fileExists(atPath: replacements.path) {
             saveReplacements([])
         }
+    }
+
+    /// Recado was called Vocal until version 0.3. Brings over its files, and
+    /// leaves alone anything Recado already has its own copy of.
+    static func moveFiles(from old: URL, to new: URL) {
+        let files = FileManager.default
+        guard files.fileExists(atPath: old.path) else { return }
+        try? files.createDirectory(at: new.appendingPathComponent("Models"), withIntermediateDirectories: true)
+        for (from, to) in [("history.txt", "history.txt"), ("replacements.txt", "replacements.txt"), ("vocal.log", "recado.log"),
+                           ("Models/parakeet-ultra", "Models/parakeet-ultra"), ("Models/nos-turbo-gl", "Models/nos-turbo-gl")] {
+            // Fails, changing nothing, when the source is missing or the destination exists.
+            try? files.moveItem(at: old.appendingPathComponent(from), to: new.appendingPathComponent(to))
+        }
+        // rmdir only removes empty folders.
+        rmdir(old.appendingPathComponent("Models").path)
+        rmdir(old.path)
     }
 
     static func loadReplacements() -> [TextRules.Replacement] {
@@ -63,7 +83,7 @@ enum Storage {
         return formatter
     }()
 
-    static let log = folder.appendingPathComponent("vocal.log")
+    static let log = folder.appendingPathComponent("recado.log")
 
     /// State changes and errors, never the dictated text.
     static func appendToLog(_ message: String) {

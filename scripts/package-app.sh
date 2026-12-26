@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds Vocal.app and installs it to /Applications. Re-run after code changes.
+# Builds Recado.app and installs it to /Applications. Re-run after code changes.
 # Same approach as Faro's and Canteiro's package scripts.
 #
 # It's signed with your Developer ID when the keychain has one (an Apple
@@ -8,30 +8,31 @@
 # With neither it signs ad hoc, and the permissions reset on every build.
 #
 # --release also puts the speech model inside the app, has Apple notarize it,
-# and leaves dist/Vocal-<version>.zip for GitHub Releases. It needs a
+# and leaves dist/Recado-<version>.zip for GitHub Releases. It needs a
 # "Developer ID Application" certificate and notarytool credentials saved once:
-#   xcrun notarytool store-credentials vocal-notary --apple-id <email> --team-id <team>
+#   xcrun notarytool store-credentials recado-notary --apple-id <email> --team-id <team>
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-APP_NAME="Vocal"
+APP_NAME="Recado"
+# Kept from when the app was called Vocal, so macOS keeps its permissions.
 BUNDLE_ID="com.amongthestones.vocal"
 DIST="$ROOT/dist"
 APP="$DIST/$APP_NAME.app"
-INSTALL_DIR="${VOCAL_INSTALL_DIR:-/Applications}"
+INSTALL_DIR="${RECADO_INSTALL_DIR:-/Applications}"
 CONTENTS="$APP/Contents"
 MACOS="$CONTENTS/MacOS"
 RESOURCES="$CONTENTS/Resources"
 SOURCE_ICON="$ROOT/Resources/AppIcon.png"
-ENTITLEMENTS="$ROOT/scripts/Vocal.entitlements"
-MODEL="$HOME/Library/Application Support/Vocal/Models/parakeet-ultra"
+ENTITLEMENTS="$ROOT/scripts/Recado.entitlements"
+MODEL="$HOME/Library/Application Support/Recado/Models/parakeet-ultra"
 INSTALL=1
 RELEASE=0
-SIGN_ID="${VOCAL_SIGN_ID:-}"
-NOTARY_PROFILE="${VOCAL_NOTARY_PROFILE:-vocal-notary}"
+SIGN_ID="${RECADO_SIGN_ID:-}"
+NOTARY_PROFILE="${RECADO_NOTARY_PROFILE:-recado-notary}"
 
 VERSION="$(git -C "$ROOT" describe --tags --match 'v*' --abbrev=0 2>/dev/null | sed 's/^v//' || true)"
-VERSION="${VOCAL_VERSION:-${VERSION:-0.1.0}}"
+VERSION="${RECADO_VERSION:-${VERSION:-0.1.0}}"
 BUILD_NUMBER="$(git -C "$ROOT" rev-list --count HEAD 2>/dev/null || echo 1)"
 
 for arg in "$@"; do
@@ -40,9 +41,9 @@ for arg in "$@"; do
     --release) RELEASE=1; INSTALL=0 ;;
     -h|--help)
       echo "Usage: $0 [--no-install] [--release]"
-      echo "  Builds dist/Vocal.app and copies it to $INSTALL_DIR"
-      echo "  --release: model inside, Developer ID, notarized, dist/Vocal-<version>.zip; doesn't install."
-      echo "  VOCAL_SIGN_ID and VOCAL_NOTARY_PROFILE pick the certificate and credentials."
+      echo "  Builds dist/Recado.app and copies it to $INSTALL_DIR"
+      echo "  --release: model inside, Developer ID, notarized, dist/Recado-<version>.zip; doesn't install."
+      echo "  RECADO_SIGN_ID and RECADO_NOTARY_PROFILE pick the certificate and credentials."
       exit 0
       ;;
     *)
@@ -55,7 +56,7 @@ done
 # Converts the square PNG master into AppIcon.icns.
 build_icns() {
   local src="$1" dest="$2" work iconset size
-  work="$(mktemp -d "${TMPDIR:-/tmp}/vocal-icon.XXXXXX")"
+  work="$(mktemp -d "${TMPDIR:-/tmp}/recado-icon.XXXXXX")"
   iconset="$work/AppIcon.iconset"
   mkdir -p "$iconset"
   for size in 16 32 128 256 512; do
@@ -81,15 +82,23 @@ xcrun vtool -set-build-version macos "$MIN_VERSION" "$SDK_VERSION" -replace \
   -output "$MACOS/$APP_NAME" "$MACOS/$APP_NAME"
 chmod +x "$MACOS/$APP_NAME"
 
-if [[ -f "$SOURCE_ICON" ]]; then
+# Resources/AppIcon.icon holds the light and dark icons; compiling it needs
+# Xcode. With only the command line tools, the light one from the PNG is used.
+ICON_NAME_KEY=""
+if xcrun --find actool >/dev/null 2>&1; then
+  xcrun actool "$ROOT/Resources/AppIcon.icon" --compile "$RESOURCES" --app-icon AppIcon --platform macosx \
+    --minimum-deployment-target "$MIN_VERSION" --target-device mac --output-partial-info-plist "$DIST/icon.plist" >/dev/null
+  rm -f "$DIST/icon.plist"
+  ICON_NAME_KEY="<key>CFBundleIconName</key><string>AppIcon</string>"
+elif [[ -f "$SOURCE_ICON" ]]; then
   build_icns "$SOURCE_ICON" "$RESOURCES/AppIcon.icns"
 else
-  echo "warning: no Resources/AppIcon.png (swift scripts/make-icon.swift makes it)" >&2
+  echo "warning: no Resources/AppIcon.png" >&2
 fi
 
 if [[ "$RELEASE" -eq 1 ]]; then
   # A downloaded copy has no install script, so the model travels inside the
-  # app and Vocal never needs the network.
+  # app and Recado never needs the network.
   if [[ ! -d "$MODEL/Encoder.mlmodelc" ]]; then
     "$ROOT/scripts/install-model.sh"
   fi
@@ -122,6 +131,7 @@ cat > "$CONTENTS/Info.plist" <<EOF
 	<string>${BUILD_NUMBER}</string>
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
+	${ICON_NAME_KEY}
 	<key>LSMinimumSystemVersion</key>
 	<string>${MIN_VERSION}</string>
 	<key>LSUIElement</key>
@@ -129,7 +139,7 @@ cat > "$CONTENTS/Info.plist" <<EOF
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Vocal records your voice while you hold the dictation key and turns it into text on this Mac. Nothing is sent anywhere.</string>
+	<string>Recado records your voice while you hold the dictation key and turns it into text on this Mac. Nothing is sent anywhere.</string>
 </dict>
 </plist>
 EOF
@@ -180,10 +190,18 @@ fi
 echo "Built: $APP (version $VERSION, build $BUILD_NUMBER)"
 
 if [[ "$INSTALL" -eq 1 ]]; then
-  if pgrep -xq "$APP_NAME" >/dev/null 2>&1; then
-    echo "Quitting running Vocal…"
-    pkill -x "$APP_NAME" || true
-    sleep 0.5
+  # Recado was called Vocal until 0.3. Both have the same app ID, so only one can stay.
+  for name in "$APP_NAME" Vocal; do
+    if pgrep -xq "$name"; then
+      echo "Quitting running ${name}…"
+      pkill -x "$name" || true
+      sleep 0.5
+    fi
+  done
+  OLD="$INSTALL_DIR/Vocal.app"
+  if [[ "$(defaults read "$OLD/Contents/Info" CFBundleIdentifier 2>/dev/null)" == "$BUNDLE_ID" ]]; then
+    rm -rf "$OLD"
+    echo "Removed: $OLD"
   fi
   mkdir -p "$INSTALL_DIR"
   rm -rf "$INSTALL_DIR/$APP_NAME.app"

@@ -1,0 +1,62 @@
+name: Recado
+options:
+  bundleIdPrefix: com.amongthestones
+  deploymentTarget: { iOS: "26.0" }
+packages:
+  FluidAudio: { url: https://github.com/FluidInference/FluidAudio.git, exactVersion: 0.18.0 }
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    DEVELOPMENT_TEAM: NMS9BRYX9R
+    CODE_SIGN_STYLE: Automatic
+    MARKETING_VERSION: "0.1"
+    CURRENT_PROJECT_VERSION: "1"
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+targets:
+  Recado:
+    type: application
+    platform: iOS
+    sources:
+      - Sources
+      - Assets.xcassets
+      - ../Resources/AppIcon.icon
+      # Shared with the Mac app, never copied.
+      - ../Sources/Recado/NoteStore.swift
+      - ../Sources/Recado/Recorder.swift
+      - ../Sources/Recado/TextRules.swift
+      - ../Sources/Recado/Transcriber.swift
+    dependencies: [{ package: FluidAudio }]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.amongthestones.recado
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: Recado
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSMicrophoneUsageDescription: Recado listens while you hold the button and turns what you say into text on this device.
+        UILaunchScreen: {}
+        ITSAppUsesNonExemptEncryption: false
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+    scheme: { testTargets: [RecadoUITests] }
+    postCompileScripts:
+      # The model scripts/install-model.sh put on this Mac goes inside the app, so it never downloads anything.
+      - name: Copy speech model
+        basedOnDependencyAnalysis: false
+        script: |
+          SRC="$HOME/Library/Application Support/Recado/Models/parakeet-ultra"
+          [ -d "$SRC/Encoder.mlmodelc" ] || { echo "error: run scripts/install-model.sh first"; exit 1; }
+          rsync -a --delete "$SRC/" "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/parakeet-ultra/"
+  RecadoUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies: [{ target: Recado }]
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        TARGETED_DEVICE_FAMILY: "1,2"

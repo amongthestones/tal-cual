@@ -50,6 +50,13 @@ struct PressLogic {
         }
     }
 
+    /// Starts hands-free from a button instead of the key.
+    mutating func startHandsFree() -> PressAction {
+        lastTapEnd = nil
+        mode = .handsFree
+        return .start
+    }
+
     /// Called once the beat has passed since a press. Starts recording if
     /// that same press is still held.
     mutating func beatPassed(at time: TimeInterval) -> PressAction {

@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Downloads Parakeet Ultra (about 630 MB) into Vocal's folder, once, so the app
+# Downloads Parakeet Ultra (about 630 MB) into Recado's folder, once, so the app
 # itself never downloads anything. Pinned to one revision of the model repo.
 #
 # ./scripts/install-model.sh           skips the download if the model is there
@@ -8,14 +8,14 @@ set -euo pipefail
 
 REPO="FluidInference/parakeet-ultra-coreml"
 REVISION="95eaa59a39d4394f047a4dc5cce480388a60d1b6"
-DEST="$HOME/Library/Application Support/Vocal/Models/parakeet-ultra"
+DEST="$HOME/Library/Application Support/Recado/Models/parakeet-ultra"
 
 if [[ -d "$DEST/Encoder.mlmodelc" && "${1:-}" != "--force" ]]; then
   echo "Already installed: $DEST (--force to download again)"
   exit 0
 fi
 
-work="$(mktemp -d "${TMPDIR:-/tmp}/vocal-model.XXXXXX")"
+work="$(mktemp -d "${TMPDIR:-/tmp}/recado-model.XXXXXX")"
 trap 'rm -rf "$work"' EXIT
 
 # Every file in the repo except its own README and git settings.
