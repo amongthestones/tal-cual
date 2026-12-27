@@ -42,6 +42,7 @@ final class MacHistory {
 
 struct HistoryDetail: View {
     let entry: HistoryEntry
+    let saveAsNote: () -> Void
 
     var body: some View {
         ScrollView {
@@ -57,6 +58,7 @@ struct HistoryDetail: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
+                Button("Save as Note", systemImage: "note.text.badge.plus", action: saveAsNote)
                 Button("Copy", systemImage: "doc.on.doc") { UIPasteboard.general.string = entry.text }
                 ShareLink(item: entry.text)
             }

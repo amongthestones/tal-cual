@@ -20,6 +20,12 @@ final class HistoryTests: XCTestCase {
         entry.firstMatch.tap()
         XCTAssert(app.buttons["Copy"].waitForExistence(timeout: 5))
         keep("entry")
+        app.buttons["Save as Note"].tap()
+        // An editable note with the same words.
+        let note = app.textViews.firstMatch
+        XCTAssert(note.waitForExistence(timeout: 5))
+        XCTAssertEqual(note.value as? String, "The second one is my favorite.")
+        keep("note")
     }
 
     @MainActor private func keep(_ name: String) {

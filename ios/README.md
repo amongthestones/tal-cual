@@ -33,7 +33,7 @@ The app stops opening when its signing profile expires: after a year with a paid
 - The note appears in the list and is copied, ready to paste somewhere else. You can turn off copying in Settings.
 - Open a note to edit, copy, share or delete it. Swipe a note in the list to copy or delete it.
 - Leaving the app while it's listening ends the dictation and saves it.
-- With **Show history on iPhone and iPad** on in the Mac app's Settings, a Notes / History switch appears at the top. History is what you've dictated on the Mac, to read, search and copy.
+- With **Show history on iPhone and iPad** on in the Mac app's Settings, a Notes / History switch appears at the top. History is what you've dictated on the Mac, to read, search, copy or save as a note.
 - Settings can also remove "uh" and "um".
 
 The first time you open the app after installing or updating it, the model takes about 15 seconds to get ready (on an iPhone 13 Pro). You can talk right away; the text waits for it. After that it loads in under a second.

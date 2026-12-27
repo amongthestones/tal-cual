@@ -11,12 +11,14 @@ final class SettingsWindowController {
     private let galicianDownload = GalicianDownload()
     private let notes: NoteStore
     private let history: HistorySync
+    private let welcome: WelcomeWindowController
     private var window: NSWindow?
 
-    init(dictation: Dictation, notes: NoteStore, history: HistorySync) {
+    init(dictation: Dictation, notes: NoteStore, history: HistorySync, welcome: WelcomeWindowController) {
         self.dictation = dictation
         self.notes = notes
         self.history = history
+        self.welcome = welcome
         galicianDownload.onInstalled = { [dictation] in
             Task { await dictation.loadGalician() }
         }
@@ -28,7 +30,7 @@ final class SettingsWindowController {
         if window == nil {
             let tabs = NSTabViewController()
             tabs.tabStyle = .toolbar
-            tabs.addTabViewItem(tab("General", symbol: "gearshape", GeneralSettings(dictation: dictation, download: galicianDownload, notes: notes, history: history).frame(width: 520, height: 660)))
+            tabs.addTabViewItem(tab("General", symbol: "gearshape", GeneralSettings(dictation: dictation, download: galicianDownload, notes: notes, history: history, showWelcome: { [welcome] in welcome.show() }).frame(width: 520, height: 660)))
             tabs.addTabViewItem(tab("Replacements", symbol: "character.cursor.ibeam", ReplacementsSettings(store: replacements).frame(width: 520, height: 420)))
             let window = NSWindow(contentViewController: tabs)
             window.styleMask = [.titled, .closable]
@@ -63,6 +65,7 @@ struct GeneralSettings: View {
     let download: GalicianDownload
     let notes: NoteStore
     let history: HistorySync
+    let showWelcome: () -> Void
     @AppStorage("syncNotes") private var syncNotes = false
     @AppStorage("syncHistory") private var syncHistory = false
     @State private var openAtLogin = SMAppService.mainApp.status == .enabled
@@ -84,6 +87,13 @@ struct GeneralSettings: View {
                 LabeledContent("Galician") { galicianStatus }
             } footer: {
                 Text("\(galicianHint) with the key for Galician. Its model is a separate \(GalicianModel.sizeText) download. Apart from iCloud, if you turn it on, that’s the only time Tal Cual goes online.")
+                    .foregroundStyle(.secondary)
+            }
+
+            Section {
+                LabeledContent("Where your words go") { Button("How It Works", action: showWelcome) }
+            } footer: {
+                Text("With another app in front, they’re pasted there and recorded in History. With New Note, or Tal Cual’s own window in front, they’re saved in Notes.")
                     .foregroundStyle(.secondary)
             }
 

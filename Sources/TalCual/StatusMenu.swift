@@ -6,6 +6,7 @@ import AppKit
 final class StatusMenuController: NSObject, NSMenuDelegate {
     private let dictation: Dictation
     private let settings: SettingsWindowController
+    private let welcome: WelcomeWindowController
     private let panel: ListeningPanelController
     private let notes: NotesWindowController
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
@@ -14,7 +15,8 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         self.dictation = dictation
         panel = ListeningPanelController(dictation: dictation)
         notes = NotesWindowController(dictation: dictation, folder: notesFolder, history: history)
-        settings = SettingsWindowController(dictation: dictation, notes: notes.store, history: notes.historySync)
+        welcome = WelcomeWindowController(dictation: dictation)
+        settings = SettingsWindowController(dictation: dictation, notes: notes.store, history: notes.historySync, welcome: welcome)
         super.init()
         NSApp.mainMenu = MainMenu.make(target: self, newNote: #selector(newNote), settings: #selector(showSettings))
         let menu = NSMenu()
@@ -114,6 +116,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         if dictation.lastText != nil {
             menu.addItem(action("Copy Last Dictation", #selector(copyLast)))
         }
+        menu.addItem(action("How Tal Cual Works", #selector(showWelcome)))
         menu.addItem(action("Settings…", #selector(showSettings), key: ","))
         menu.addItem(.separator())
         menu.addItem(NSMenuItem(title: "Quit Tal Cual", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
@@ -147,6 +150,18 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
 
     @objc private func cancel() {
         dictation.cancel()
+    }
+
+    @objc private func showWelcome() {
+        welcome.show()
+    }
+
+    /// Opens the welcome window if it hasn't been seen. The permission questions wait until it's closed.
+    func start() {
+        let ready = Permissions.hasInputMonitoring && Permissions.hasAccessibility
+        if ready || !WelcomeWindowController.isNeeded { dictation.start() }
+        guard WelcomeWindowController.isNeeded else { return }
+        welcome.show { [dictation] in if !ready { dictation.start() } }
     }
 
     @objc private func showSettings() {

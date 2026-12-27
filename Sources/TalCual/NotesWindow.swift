@@ -131,12 +131,17 @@ private struct NotesView: View {
                 }
             }
             .safeAreaInset(edge: .top, spacing: 0) {
-                Picker("Show", selection: $model.section) {
-                    Text("Notes").tag(NotesWindowController.Section.notes)
-                    Text("History").tag(NotesWindowController.Section.history)
+                VStack(spacing: 5) {
+                    Picker("Show", selection: $model.section) {
+                        Text("Notes").tag(NotesWindowController.Section.notes)
+                        Text("History").tag(NotesWindowController.Section.history)
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                    Text(model.section == .notes ? "Saved here, not pasted" : "Pasted into other apps")
+                        .font(.caption).foregroundStyle(.secondary)
                 }
-                .pickerStyle(.segmented)
-                .labelsHidden()
+                .frame(maxWidth: .infinity)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
             }
@@ -156,6 +161,7 @@ private struct NotesView: View {
                         copyAndShare(note.text)
                         Button("Move to Trash", systemImage: "trash") { delete(note) }.help("Move the note to the Trash")
                     } else if model.section == .history, let entry {
+                        Button("Save as Note", systemImage: "note.text.badge.plus") { saveAsNote(entry) }.help("Save a copy in Notes")
                         copyAndShare(entry.text)
                         Button("Delete", systemImage: "trash") { deleting = entry }.help("Delete from History")
                     }
@@ -216,6 +222,7 @@ private struct NotesView: View {
                 Section(group.day.dayName) {
                     ForEach(group.entries) { entry in
                         row(entry.text, entry.date).contextMenu {
+                            Button("Save as Note") { saveAsNote(entry) }
                             Button("Copy") { Paster.copy(entry.text) }
                             Divider()
                             Button("Delete…") { deleting = entry }
@@ -305,6 +312,15 @@ private struct NotesView: View {
     private func delete(_ note: Note) {
         if model.selected == note.id { model.selected = nil }
         do { try store.delete(note) } catch { model.problem = error.localizedDescription }
+    }
+
+    /// The dictation stays in History too.
+    private func saveAsNote(_ entry: HistoryEntry) {
+        do {
+            model.selected = try store.add(entry.text).id
+            search = ""
+            model.section = .notes
+        } catch { model.problem = error.localizedDescription }
     }
 
     private func delete(_ entry: HistoryEntry) {

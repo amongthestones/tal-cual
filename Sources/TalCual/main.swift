@@ -17,7 +17,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                                           history: sample?.appendingPathComponent("history.txt") ?? Storage.history)
         if sample != nil { statusMenu?.showNotes() }
         if arguments.contains("--history") { statusMenu?.showHistory() }
-        dictation.start()
+        statusMenu?.start()
         // `open Tal Cual.app --args --settings 1` opens straight to a Settings tab, for checking the window.
         if let flag = CommandLine.arguments.firstIndex(of: "--settings") {
             let next = CommandLine.arguments.dropFirst(flag + 1).first

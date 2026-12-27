@@ -116,7 +116,7 @@ struct NotesView: View {
             Group {
                 if showsHistory {
                     if let entry = history.entries.first(where: { $0.id == selectedEntry }) {
-                        HistoryDetail(entry: entry).id(entry.id)
+                        HistoryDetail(entry: entry) { saveAsNote(entry) }.id(entry.id)
                     } else {
                         ContentUnavailableView("No Dictation Selected", systemImage: "clock").frame(maxHeight: .infinity)
                     }
@@ -148,6 +148,15 @@ struct NotesView: View {
         }
     }
 
+    /// The dictation stays in History too.
+    private func saveAsNote(_ entry: HistoryEntry) {
+        do {
+            selected = try store.add(entry.text).id
+            search = ""
+            section = .notes
+        } catch { dictation.problem = error.localizedDescription }
+    }
+
     private var showsHistory: Bool { section == .history && !history.entries.isEmpty }
 
     private var notesList: some View {
@@ -171,6 +180,9 @@ struct NotesView: View {
     private var historyList: some View {
         let days = history.entries.days(matching: search)
         return List(selection: $selectedEntry) {
+            Text("Dictated on your Mac and pasted into other apps there.")
+                .font(.footnote).foregroundStyle(.secondary)
+                .listRowBackground(Color.clear).listRowInsets(.vertical, 0)
             ForEach(days, id: \.day) { group in
                 Section(group.day.dayName) {
                     ForEach(group.entries) { entry in

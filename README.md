@@ -59,6 +59,15 @@ open "/Applications/Tal Cual.app"
 
 If macOS also acts on Globe after a long hold, set System Settings > Keyboard > Press Globe key to: Do Nothing, or switch Tal Cual's key to right Option or right Command in Settings.
 
+### Where your words go
+
+- **Another app in front:** the text is pasted there, and History keeps a record.
+- **New Note, or Tal Cual's own window in front:** nothing is pasted. The text is saved in Notes.
+
+The welcome window says the same the first time you open the app; **How Tal Cual Works** in the menu brings it back.
+
+<img src="docs/welcome.png" alt="The welcome window: write in any app, make a note, and what happens on iPhone and iPad" width="420">
+
 ### Notes
 
 Choose **New Note** in the menu, or ⌘N in the notes window, and talk. Press the dictation key or **Finish** to stop, or Esc to cancel. Instead of being pasted, the text is saved as a note, and the notes window opens on it. Holding the key while that window is in front, with no cursor in a note, makes a note too.
@@ -71,7 +80,7 @@ Choose **New Note** in the menu, or ⌘N in the notes window, and talk. Press th
 
 ### History
 
-**History**, in the menu or the switch at the top of that window's sidebar, lists everything you've dictated into other apps, by day with search. Select a dictation to read it in full, copy it, share it or delete it. Deleting asks first, because it can't be undone. The list is read from `history.txt` (see [Files](#files)).
+**History**, in the menu or the switch at the top of that window's sidebar, lists everything you've dictated into other apps, by day with search. Select a dictation to read it in full, save it as a note, copy it, share it or delete it. Deleting asks first, because it can't be undone. The list is read from `history.txt` (see [Files](#files)).
 
 **Show history on iPhone and iPad**, in Settings, is off until you turn it on. It keeps a copy of this Mac's `history.txt` in iCloud Drive (Tal Cual > History), so you can read, search and copy your dictations in Tal Cual on those devices. Each Mac has its own file there. Delete dictations on the Mac they came from; the copy follows. Turning it off removes the copy.
 
@@ -82,6 +91,7 @@ Choose **New Note** in the menu, or ⌘N in the notes window, and talk. Press th
 - **Status**, with the key drawn as its SF Symbol.
 - **New Note**, **Notes** and **History** (see above).
 - **Copy Last Dictation**: for when the paste went to the wrong place.
+- **How Tal Cual Works**: the welcome window.
 - **Settings…** (⌘,)
 
 ### Settings
@@ -143,6 +153,7 @@ Everything lives in `~/Library/Application Support/Tal Cual/`:
 | `NotesWindow.swift` | The window with notes and history |
 | `MainMenu.swift` | The menus while a Tal Cual window is open |
 | `SettingsWindow.swift` | The Settings window |
+| `WelcomeWindow.swift` | The welcome window |
 
 The app icon is `Resources/AppIcon.icon` (light and dark; open it in Icon Composer), shared with the iPhone and iPad app in `ios/`. `Resources/AppIcon.png` is the light one, for builds made without Xcode, and macOS 15 always shows the light one.
 
