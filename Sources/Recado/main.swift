@@ -6,11 +6,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusMenu: StatusMenuController?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        // `--notes <folder>` opens the notes window on another folder, for checking it with sample notes.
+        // `--notes <folder>` opens the notes window on another folder, for checking it with sample notes
+        // and a sample history.txt. `--history` opens it on History.
         let arguments = CommandLine.arguments
         let sample = arguments.firstIndex(of: "--notes").flatMap { arguments.dropFirst($0 + 1).first }
-        statusMenu = StatusMenuController(dictation: dictation, notesFolder: sample.map { URL(fileURLWithPath: $0) } ?? Storage.notes)
+            .map { URL(fileURLWithPath: $0, isDirectory: true) }
+        statusMenu = StatusMenuController(dictation: dictation, notesFolder: sample ?? Storage.notes,
+                                          history: sample?.appendingPathComponent("history.txt") ?? Storage.history)
         if sample != nil { statusMenu?.showNotes() }
+        if arguments.contains("--history") { statusMenu?.showHistory() }
         dictation.start()
         // `open Recado.app --args --settings 1` opens straight to a Settings tab, for checking the window.
         if let flag = CommandLine.arguments.firstIndex(of: "--settings") {

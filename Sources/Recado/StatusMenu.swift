@@ -10,11 +10,11 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     private let notes: NotesWindowController
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
 
-    init(dictation: Dictation, notesFolder: URL = Storage.notes) {
+    init(dictation: Dictation, notesFolder: URL = Storage.notes, history: URL = Storage.history) {
         self.dictation = dictation
         settings = SettingsWindowController(dictation: dictation)
         panel = ListeningPanelController(dictation: dictation)
-        notes = NotesWindowController(dictation: dictation, folder: notesFolder)
+        notes = NotesWindowController(dictation: dictation, folder: notesFolder, history: history)
         super.init()
         NSApp.mainMenu = MainMenu.make(target: self, newNote: #selector(newNote), settings: #selector(showSettings))
         let menu = NSMenu()
@@ -23,6 +23,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         dictation.onChange = { [weak self] in
             self?.updateIcon()
             self?.panel.update()
+            self?.notes.dictationChanged()
         }
         updateIcon()
     }
@@ -108,11 +109,11 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
             menu.addItem(action("New Note", #selector(newNote)))
         }
         menu.addItem(action("Notes", #selector(showNotes)))
+        menu.addItem(action("History", #selector(showHistory)))
         menu.addItem(.separator())
         if dictation.lastText != nil {
             menu.addItem(action("Copy Last Dictation", #selector(copyLast)))
         }
-        menu.addItem(action("Open History", #selector(openHistory)))
         menu.addItem(action("Settings…", #selector(showSettings), key: ","))
         menu.addItem(.separator())
         menu.addItem(NSMenuItem(title: "Quit Recado", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
@@ -135,7 +136,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     }
 
     @objc func showNotes() {
-        notes.show()
+        notes.show(.notes)
     }
 
     @objc private func finish() {
@@ -159,11 +160,8 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         settings.show(tab: index)
     }
 
-    @objc private func openHistory() {
-        if !FileManager.default.fileExists(atPath: Storage.history.path) {
-            try? Data().write(to: Storage.history)
-        }
-        NSWorkspace.shared.open(Storage.history)
+    @objc func showHistory() {
+        notes.show(.history)
     }
 
     @objc private func copyLast() {

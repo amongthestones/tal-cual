@@ -76,7 +76,7 @@ enum Storage {
         try? text.write(to: replacements, atomically: true, encoding: .utf8)
     }
 
-    private static let timestamp: DateFormatter = {
+    static let timestamp: DateFormatter = {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.dateFormat = "yyyy-MM-dd HH:mm"

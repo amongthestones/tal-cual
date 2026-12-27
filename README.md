@@ -26,7 +26,7 @@ Needs macOS 15 or later on a Mac with Apple Silicon (M1 or newer).
 
 ## First launch
 
-Recado lives in the menu bar (a waveform icon); its Dock icon only shows while the notes window is open. On first launch it asks for three permissions, one at a time:
+Recado lives in the menu bar (a waveform icon); its Dock icon only shows while the notes and history window is open. On first launch it asks for three permissions, one at a time:
 
 1. **Microphone**, to hear you. Click Allow.
 2. **Input Monitoring**, to notice when you hold the key. macOS opens System Settings; turn on Recado.
@@ -67,12 +67,17 @@ Choose **New Note** in the menu, or ⌘N in the notes window, and talk. Press th
 
 <img src="docs/notes.png" alt="Recado's notes window: a sidebar of notes by day with search, and the selected note" width="640">
 
+### History
+
+**History**, in the menu or the switch at the top of that window's sidebar, lists everything you've dictated into other apps, by day with search. Select a dictation to read it in full, copy it, share it or delete it. Deleting asks first, because it can't be undone. The list is read from `history.txt` (see [Files](#files)).
+
+<img src="docs/history.png" alt="Recado's history: a sidebar of dictations by day with search, and the selected dictation" width="640">
+
 ### Menu
 
 - **Status**, with the key drawn as its SF Symbol.
-- **New Note** and **Notes** (see above).
+- **New Note**, **Notes** and **History** (see above).
 - **Copy Last Dictation**: for when the paste went to the wrong place.
-- **Open History**: every dictation except notes, one per line with the time.
 - **Settings…** (⌘,)
 
 ### Settings
@@ -85,7 +90,7 @@ Choose **New Note** in the menu, or ⌘N in the notes window, and talk. Press th
   <img src="docs/settings-replacements.png" alt="Recado's Replacements settings: a table of what Recado writes and what you want" width="420">
 </p>
 
-`open /Applications/Recado.app --args --settings 1` opens straight to a Settings tab (0 General, 1 Replacements), `--menu` opens the menu bar menu, `--listen` shows the listening panel for a few seconds, and `--notes <folder>` opens the notes window on another folder, for checking them after changes.
+`open /Applications/Recado.app --args --settings 1` opens straight to a Settings tab (0 General, 1 Replacements), `--menu` opens the menu bar menu, `--listen` shows the listening panel for a few seconds, and `--notes <folder>` opens the notes window on another folder, for checking them after changes (a `history.txt` in that folder is shown as History). `--history` opens the window on History.
 
 ## Files
 
@@ -97,7 +102,7 @@ Everything lives in `~/Library/Application Support/Recado/`:
 | `Models/nos-turbo-gl/` | The Galician model, once downloaded |
 | `replacements.txt` | Your find-and-replace rules |
 | `Notes/` | Your notes, one `.md` file each |
-| `history.txt` | Everything you've dictated, except notes |
+| `history.txt` | Everything you've dictated, except notes, one per line with the time |
 | `recado.log` | State changes and errors, never what you said |
 
 ## Troubleshooting
@@ -129,7 +134,8 @@ Everything lives in `~/Library/Application Support/Recado/`:
 | `Paster.swift` | Copy, ⌘V, then restore the old clipboard |
 | `ListeningPanel.swift` | The panel with your voice level while it listens |
 | `NoteStore.swift` | The note files (shared with the iPhone and iPad app) |
-| `NotesWindow.swift` | The notes window |
+| `HistoryStore.swift` | Reads and deletes the dictations in `history.txt` (tested) |
+| `NotesWindow.swift` | The window with notes and history |
 | `MainMenu.swift` | The menus while a Recado window is open |
 | `SettingsWindow.swift` | The Settings window |
 
