@@ -4,6 +4,7 @@ import SwiftUI
 @main struct RecadoApp: App {
     @State private var store: NoteStore
     @State private var dictation: Dictation
+    @State private var history = MacHistory()
     @Environment(\.scenePhase) private var phase
     @AppStorage("syncNotes") private var syncNotes = false
     @State private var permission = AVAudioApplication.shared.recordPermission
@@ -17,7 +18,7 @@ import SwiftUI
     var body: some Scene {
         WindowGroup {
             if permission == .granted {
-                NotesView().environment(store).environment(dictation)
+                NotesView().environment(store).environment(dictation).environment(history)
             } else {
                 AllowRecordingView(permission: $permission)
             }
@@ -25,6 +26,8 @@ import SwiftUI
             .onChange(of: phase, initial: true) {
                 if phase == .active {
                     store.reload()
+                    history.log = store.log
+                    history.reload()
                     if syncNotes { Task { await store.startSync() } }
                 } else {
                     store.saveNow()
@@ -77,45 +80,61 @@ struct NotesView: View {
     @Environment(NoteStore.self) private var store
     @Environment(Dictation.self) private var dictation
     @Environment(\.horizontalSizeClass) private var width
+    @Environment(MacHistory.self) private var history
+    private enum Shown { case notes, history }
+    @State private var section = Shown.notes
     @State private var selected: Note.ID?
+    @State private var selectedEntry: HistoryEntry.ID?
     @State private var settings = false
     @State private var search = ""
-
-    private var days: [(day: Date, notes: [Note])] {
-        store.days(matching: search)
-    }
 
     var body: some View {
         @Bindable var dictation = dictation
         NavigationSplitView {
-            List(selection: $selected) {
-                ForEach(days, id: \.day) { group in
-                    Section(group.day.dayName) { ForEach(group.notes) { row($0) } }
-                }
-            }
-            .overlay {
-                if store.notes.isEmpty, store.sync == .starting {
-                    ProgressView("Opening iCloud…")
-                } else if store.notes.isEmpty {
-                    ContentUnavailableView("No Notes", systemImage: "waveform", description: Text("Hold the button and talk."))
-                } else if days.isEmpty {
-                    ContentUnavailableView.search(text: search)
-                }
+            Group {
+                if showsHistory { historyList } else { notesList }
             }
             .navigationTitle("Recado")
+            .navigationBarTitleDisplayMode(.inline)
             .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always))
-            .toolbar { Button("Settings", systemImage: "gearshape") { settings = true } }
-            .safeAreaInset(edge: .bottom) { if width == .compact { TalkButton { _ in } } }
+            .toolbar {
+                // Only once a Mac shares its history.
+                if !history.entries.isEmpty {
+                    ToolbarItem(placement: .principal) {
+                        Picker("Show", selection: $section) {
+                            Text("Notes").tag(Shown.notes)
+                            Text("History").tag(Shown.history)
+                        }
+                        .pickerStyle(.segmented)
+                        .fixedSize()
+                    }
+                }
+                ToolbarItem(placement: .primaryAction) { Button("Settings", systemImage: "gearshape") { settings = true } }
+            }
+            .safeAreaInset(edge: .bottom) { if width == .compact { TalkButton { _ in section = .notes } } }
         } detail: {
             Group {
-                if let note = store.notes.first(where: { $0.id == selected }) {
+                if showsHistory {
+                    if let entry = history.entries.first(where: { $0.id == selectedEntry }) {
+                        HistoryDetail(entry: entry).id(entry.id)
+                    } else {
+                        ContentUnavailableView("No Dictation Selected", systemImage: "clock").frame(maxHeight: .infinity)
+                    }
+                } else if let note = store.notes.first(where: { $0.id == selected }) {
                     NoteView(note: note) { delete(note) }.id(note.id)
                 } else {
                     ContentUnavailableView("No Note Selected", systemImage: "waveform")
                         .frame(maxHeight: .infinity)
                 }
             }
-            .safeAreaInset(edge: .bottom) { if width == .regular { TalkButton { selected = $0.id } } }
+            .safeAreaInset(edge: .bottom) {
+                if width == .regular {
+                    TalkButton {
+                        section = .notes
+                        selected = $0.id
+                    }
+                }
+            }
         }
         // Otherwise iOS holds back touches near the bottom edge, waiting for a swipe home.
         .defersSystemGestures(on: .bottom)
@@ -129,6 +148,48 @@ struct NotesView: View {
             dictation.problem = problem
             store.problem = nil
         }
+    }
+
+    private var showsHistory: Bool { section == .history && !history.entries.isEmpty }
+
+    private var notesList: some View {
+        let days = store.days(matching: search)
+        return List(selection: $selected) {
+            ForEach(days, id: \.day) { group in
+                Section(group.day.dayName) { ForEach(group.notes) { row($0) } }
+            }
+        }
+        .overlay {
+            if store.notes.isEmpty, store.sync == .starting {
+                ProgressView("Opening iCloud…")
+            } else if store.notes.isEmpty {
+                ContentUnavailableView("No Notes", systemImage: "waveform", description: Text("Hold the button and talk."))
+            } else if days.isEmpty {
+                ContentUnavailableView.search(text: search)
+            }
+        }
+    }
+
+    private var historyList: some View {
+        let days = history.entries.days(matching: search)
+        return List(selection: $selectedEntry) {
+            ForEach(days, id: \.day) { group in
+                Section(group.day.dayName) {
+                    ForEach(group.entries) { entry in
+                        NavigationLink(value: entry.id) {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(entry.text).lineLimit(3)
+                                Text(entry.date, format: .dateTime.hour().minute()).font(.subheadline).foregroundStyle(.secondary)
+                            }
+                        }
+                        .swipeActions {
+                            Button("Copy", systemImage: "doc.on.doc") { UIPasteboard.general.string = entry.text }
+                        }
+                    }
+                }
+            }
+        }
+        .overlay { if days.isEmpty { ContentUnavailableView.search(text: search) } }
     }
 
     private func row(_ note: Note) -> some View {

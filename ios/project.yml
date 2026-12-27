@@ -22,6 +22,7 @@ targets:
       - ../Resources/AppIcon.icon
       # Shared with the Mac app, never copied.
       - ../Sources/Recado/NoteStore.swift
+      - ../Sources/Recado/HistoryEntry.swift
       - ../Sources/Recado/Recorder.swift
       - ../Sources/Recado/TextRules.swift
       - ../Sources/Recado/Transcriber.swift

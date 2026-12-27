@@ -14,7 +14,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         self.dictation = dictation
         panel = ListeningPanelController(dictation: dictation)
         notes = NotesWindowController(dictation: dictation, folder: notesFolder, history: history)
-        settings = SettingsWindowController(dictation: dictation, notes: notes.store)
+        settings = SettingsWindowController(dictation: dictation, notes: notes.store, history: notes.historySync)
         super.init()
         NSApp.mainMenu = MainMenu.make(target: self, newNote: #selector(newNote), settings: #selector(showSettings))
         let menu = NSMenu()

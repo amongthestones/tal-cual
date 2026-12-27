@@ -18,17 +18,24 @@ final class NotesWindowController: NSObject, NSWindowDelegate {
     private let dictation: Dictation
     let store: NoteStore
     private let history: HistoryStore
+    let historySync: HistorySync
     private let model = Model()
     private var window: NSWindow?
+    private var syncs = false
 
     init(dictation: Dictation, folder: URL, history: URL) {
         self.dictation = dictation
         store = NoteStore(folder: folder)
         self.history = HistoryStore(file: history)
+        historySync = HistorySync(file: history)
         super.init()
         store.log = Storage.appendToLog
         // Not for `--notes`, which looks at a sample folder, unless `--sync` asks to try sync with it.
-        if folder == Storage.notes || CommandLine.arguments.contains("--sync"), UserDefaults.standard.bool(forKey: "syncNotes") { Task { await store.startSync() } }
+        syncs = folder == Storage.notes || CommandLine.arguments.contains("--sync")
+        if syncs {
+            if UserDefaults.standard.bool(forKey: "syncNotes") { Task { await store.startSync() } }
+            historySync.update()
+        }
         dictation.onNote = { [weak self] in self?.add($0) }
         // With this window in front and no cursor in a note, there's nowhere to paste: make a note instead.
         dictation.wantsNote = { [weak self] in
@@ -42,7 +49,7 @@ final class NotesWindowController: NSObject, NSWindowDelegate {
         reload()
         if section == .history, model.selectedEntry == nil { model.selectedEntry = history.entries.first?.id }
         if window == nil {
-            let host = NSHostingController(rootView: NotesView(store: store, history: history, dictation: dictation, model: model))
+            let host = NSHostingController(rootView: NotesView(store: store, history: history, historyChanged: { [weak self] in self?.dictationChanged() }, dictation: dictation, model: model))
             host.sceneBridgingOptions = [.toolbars, .title]
             let window = NSWindow(contentViewController: host)
             window.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
@@ -79,7 +86,9 @@ final class NotesWindowController: NSObject, NSWindowDelegate {
 
     /// A dictation pasted into another app shows up here if the window is open beside it.
     func dictationChanged() {
-        if dictation.state == .ready, window?.isVisible == true { history.reload() }
+        guard dictation.state == .ready else { return }
+        if window?.isVisible == true { history.reload() }
+        if syncs { historySync.update() }
     }
 
     private func reload() {
@@ -103,6 +112,7 @@ final class NotesWindowController: NSObject, NSWindowDelegate {
 private struct NotesView: View {
     let store: NoteStore
     let history: HistoryStore
+    let historyChanged: () -> Void
     let dictation: Dictation
     @Bindable var model: NotesWindowController.Model
     @State private var search = ""
@@ -200,7 +210,7 @@ private struct NotesView: View {
     }
 
     private var historyList: some View {
-        let days = history.days(matching: search)
+        let days = history.entries.days(matching: search)
         return List(selection: $model.selectedEntry) {
             ForEach(days, id: \.day) { group in
                 Section(group.day.dayName) {
@@ -301,6 +311,7 @@ private struct NotesView: View {
         // Entries are known by their place in the file, which changes when one goes.
         model.selectedEntry = nil
         do { try history.delete(entry) } catch { model.problem = error.localizedDescription }
+        historyChanged()
     }
 }
 

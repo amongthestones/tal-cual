@@ -33,24 +33,27 @@ The app stops opening when its signing profile expires: after a year with a paid
 - The note appears in the list and is copied, ready to paste somewhere else. You can turn off copying in Settings.
 - Open a note to edit, copy, share or delete it. Swipe a note in the list to copy or delete it.
 - Leaving the app while it's listening ends the dictation and saves it.
+- With **Show history on iPhone and iPad** on in the Mac app's Settings, a Notes / History switch appears at the top. History is what you've dictated on the Mac, to read, search and copy.
 - Settings can also remove "uh" and "um".
 
 The first time you open the app after installing or updating it, the model takes about 15 seconds to get ready (on an iPhone 13 Pro). You can talk right away; the text waits for it. After that it loads in under a second.
 
 ## Limits
 
-- Notes stay on each device until you turn on **Sync Notes with iCloud** in Settings, on every device you want them on. History on the Mac doesn't sync.
+- Notes stay on each device until you turn on **Sync Notes with iCloud** in Settings, on every device you want them on.
 - There are no replacements yet; those are only in the Mac app.
 - iOS doesn't let a keyboard use the microphone, so Recado can't type into other apps. Copy and paste instead.
 
 ## Working on it
 
-`Recorder.swift`, `TextRules.swift`, `Transcriber.swift` and `NoteStore.swift` are shared with the Mac app and live in `../Sources/Recado`. The icon is shared too.
+`Recorder.swift`, `TextRules.swift`, `Transcriber.swift`, `NoteStore.swift` and `HistoryEntry.swift` are shared with the Mac app and live in `../Sources/Recado`. The icon is shared too.
 
 | File | Job |
 |---|---|
 | `Sources/RecadoApp.swift` | The screens and the talk button |
 | `Sources/Dictation.swift` | Microphone, model and saving the note |
+| `Sources/MacHistory.swift` | History from the Mac |
+| `UITests/HistoryTests.swift` | Opening a dictation from the Mac, with a sample file |
 | `UITests/TalkButtonTests.swift` | Real presses on the button: tap, hold, cancel |
 | `check.sh` | Builds for devices and runs those tests on two simulators, named `Vocal-iPhone` and `Vocal-iPad` |
 | `time-model.sh` | Times the model on a device with a recorded clip |

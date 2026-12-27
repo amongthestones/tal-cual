@@ -1,6 +1,6 @@
 # Recado
 
-A Mac dictation app: hold a key, talk, let go, and the text lands where the cursor is (Slack, Mail, a terminal, a text editor). Everything runs on the Mac. No audio leaves it, and no text either unless you turn on iCloud sync for your notes. No account, no subscription.
+A Mac dictation app: hold a key, talk, let go, and the text lands where the cursor is (Slack, Mail, a terminal, a text editor). Everything runs on the Mac. No audio leaves it, and no text either unless you turn on iCloud for your notes or history. No account, no subscription.
 
 It writes down exactly what you said. There's no AI step that rewrites or "cleans up" your words; the only changes are the ones you set up yourself (replacements, and optionally removing "uh" and "um").
 
@@ -67,11 +67,13 @@ Choose **New Note** in the menu, or ⌘N in the notes window, and talk. Press th
 
 <img src="docs/notes.png" alt="Recado's notes window: a sidebar of notes by day with search, and the selected note" width="640">
 
-**Sync notes with iCloud**, in Settings, is off until you turn it on. It keeps the notes in a Recado folder in iCloud Drive, the same on your Mac, iPhone and iPad. The notes you already have are copied there, and the originals stay on the Mac in a "Notes before iCloud" folder next to where they were. If two devices change the same note before they've synced, you get both versions as separate notes. Turning it off copies the notes back to the Mac and leaves the ones in iCloud alone. Dictations in History aren't synced.
+**Sync notes with iCloud**, in Settings, is off until you turn it on. It keeps the notes in a Recado folder in iCloud Drive, the same on your Mac, iPhone and iPad. The notes you already have are copied there, and the originals stay on the Mac in a "Notes before iCloud" folder next to where they were. If two devices change the same note before they've synced, you get both versions as separate notes. Turning it off copies the notes back to the Mac and leaves the ones in iCloud alone.
 
 ### History
 
 **History**, in the menu or the switch at the top of that window's sidebar, lists everything you've dictated into other apps, by day with search. Select a dictation to read it in full, copy it, share it or delete it. Deleting asks first, because it can't be undone. The list is read from `history.txt` (see [Files](#files)).
+
+**Show history on iPhone and iPad**, in Settings, is off until you turn it on. It keeps a copy of this Mac's `history.txt` in iCloud Drive (Recado > History), so you can read, search and copy your dictations in Recado on those devices. Each Mac has its own file there. Delete dictations on the Mac they came from; the copy follows. Turning it off removes the copy.
 
 <img src="docs/history.png" alt="Recado's history: a sidebar of dictations by day with search, and the selected dictation" width="640">
 
@@ -84,7 +86,7 @@ Choose **New Note** in the menu, or ⌘N in the notes window, and talk. Press th
 
 ### Settings
 
-- **General**: dictation key (Globe, right Option or right Command), the Galician model (download or remove), remove "uh" and "um" (off by default; plain removal of uh, um, erm, hmm, eh and hum), the listening panel, syncing notes with iCloud (off by default), open at login.
+- **General**: dictation key (Globe, right Option or right Command), the Galician model (download or remove), remove "uh" and "um" (off by default; plain removal of uh, um, erm, hmm, eh and hum), the listening panel, syncing notes with iCloud and showing history on iPhone and iPad (both off by default), open at login.
 - **Replacements**: a table of what Recado writes and what you want, for names it can't know ("Coruna" → "Coruña"). Whole words, capitals on the left don't matter, applies to the next dictation. It's saved to `replacements.txt`, which you can also edit by hand (Show File).
 
 <p>
@@ -136,14 +138,15 @@ Everything lives in `~/Library/Application Support/Recado/`:
 | `Paster.swift` | Copy, ⌘V, then restore the old clipboard |
 | `ListeningPanel.swift` | The panel with your voice level while it listens |
 | `NoteStore.swift` | The note files and iCloud sync (shared with the iPhone and iPad app; tested) |
-| `HistoryStore.swift` | Reads and deletes the dictations in `history.txt` (tested) |
+| `HistoryStore.swift` | Reads and deletes the dictations in `history.txt`, and keeps the iCloud copy (tested) |
+| `HistoryEntry.swift` | The history file format and iCloud folder (shared with the iPhone and iPad app; tested) |
 | `NotesWindow.swift` | The window with notes and history |
 | `MainMenu.swift` | The menus while a Recado window is open |
 | `SettingsWindow.swift` | The Settings window |
 
 The app icon is `Resources/AppIcon.icon` (light and dark; open it in Icon Composer), shared with the iPhone and iPad app in `ios/`. `Resources/AppIcon.png` is the light one, for builds made without Xcode, and macOS 15 always shows the light one.
 
-**Network.** With notes sync off, Recado's only network request is the Galician model download, made when you click Download in Settings; it fetches a zip from this repo's [Galician model release](https://github.com/amongthestones/recado/releases/tag/galician-model-1) and checks its fingerprint before installing it. With it on, your notes go through your own iCloud Drive, which macOS does the sending for. Nothing else you say or dictate is ever sent. Both speech libraries load their models from disk only. The app isn't sandboxed (an event tap and posting ⌘V need that), so the guarantee comes from the code rather than a sandbox. To check it yourself: `lsof -a -i -p $(pgrep -x Recado)` should print nothing.
+**Network.** With both iCloud settings off, Recado's only network request is the Galician model download, made when you click Download in Settings; it fetches a zip from this repo's [Galician model release](https://github.com/amongthestones/recado/releases/tag/galician-model-1) and checks its fingerprint before installing it. With them on, your notes or history go through your own iCloud Drive, which macOS does the sending for. Nothing else you say or dictate is ever sent. Both speech libraries load their models from disk only. The app isn't sandboxed (an event tap and posting ⌘V need that), so the guarantee comes from the code rather than a sandbox. To check it yourself: `lsof -a -i -p $(pgrep -x Recado)` should print nothing.
 
 ## Why Parakeet Ultra
 

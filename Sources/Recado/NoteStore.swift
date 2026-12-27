@@ -167,7 +167,7 @@ final class NoteStore {
         folder = cloud
         sync = .on
         changes += 1
-        watcher = CloudWatcher(changed: { [weak self] in self?.reload() }, accountChanged: { [weak self] in
+        watcher = CloudWatcher(files: "*.md", changed: { [weak self] in self?.reload() }, accountChanged: { [weak self] in
             guard let self else { return }
             leaveCloud()
             Task { await self.startSync() }
@@ -229,7 +229,7 @@ final class NoteStore {
         return (notes, waiting)
     }
 
-    nonisolated private static func isDownloaded(_ file: URL) -> Bool {
+    nonisolated static func isDownloaded(_ file: URL) -> Bool {
         let status = try? file.resourceValues(forKeys: [.ubiquitousItemDownloadingStatusKey]).ubiquitousItemDownloadingStatus
         return status != .notDownloaded
     }
@@ -263,7 +263,7 @@ final class NoteStore {
     }
 
     /// Takes turns with iCloud, which reads and replaces the same files.
-    nonisolated private static func coordinate(_ file: URL, _ options: NSFileCoordinator.WritingOptions, _ work: (URL) throws -> Void) throws {
+    nonisolated static func coordinate(_ file: URL, _ options: NSFileCoordinator.WritingOptions, _ work: (URL) throws -> Void) throws {
         var refused: NSError?, failed: Error?
         NSFileCoordinator().coordinate(writingItemAt: file, options: options, error: &refused) { url in
             do { try work(url) } catch { failed = error }
@@ -272,15 +272,15 @@ final class NoteStore {
     }
 }
 
-/// Says when notes arrive from another device, and downloads them.
+/// Says when files arrive from another device, and downloads them.
 @MainActor
-private final class CloudWatcher {
+final class CloudWatcher {
     private let query = NSMetadataQuery()
     private var observers: [NSObjectProtocol] = []
 
-    init(changed: @escaping @MainActor () -> Void, accountChanged: @escaping @MainActor () -> Void) {
+    init(files pattern: String, changed: @escaping @MainActor () -> Void, accountChanged: @escaping @MainActor () -> Void) {
         query.searchScopes = [NSMetadataQueryUbiquitousDocumentsScope]
-        query.predicate = NSPredicate(format: "%K LIKE '*.md'", NSMetadataItemFSNameKey)
+        query.predicate = NSPredicate(format: "%K LIKE %@", NSMetadataItemFSNameKey, pattern)
         let center = NotificationCenter.default
         for name in [Notification.Name.NSMetadataQueryDidFinishGathering, .NSMetadataQueryDidUpdate] {
             observers.append(center.addObserver(forName: name, object: query, queue: .main) { [weak self] _ in

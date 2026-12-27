@@ -10,11 +10,13 @@ final class SettingsWindowController {
     private let replacements = ReplacementsStore()
     private let galicianDownload = GalicianDownload()
     private let notes: NoteStore
+    private let history: HistorySync
     private var window: NSWindow?
 
-    init(dictation: Dictation, notes: NoteStore) {
+    init(dictation: Dictation, notes: NoteStore, history: HistorySync) {
         self.dictation = dictation
         self.notes = notes
+        self.history = history
         galicianDownload.onInstalled = { [dictation] in
             Task { await dictation.loadGalician() }
         }
@@ -26,7 +28,7 @@ final class SettingsWindowController {
         if window == nil {
             let tabs = NSTabViewController()
             tabs.tabStyle = .toolbar
-            tabs.addTabViewItem(tab("General", symbol: "gearshape", GeneralSettings(dictation: dictation, download: galicianDownload, notes: notes).frame(width: 520, height: 600)))
+            tabs.addTabViewItem(tab("General", symbol: "gearshape", GeneralSettings(dictation: dictation, download: galicianDownload, notes: notes, history: history).frame(width: 520, height: 660)))
             tabs.addTabViewItem(tab("Replacements", symbol: "character.cursor.ibeam", ReplacementsSettings(store: replacements).frame(width: 520, height: 420)))
             let window = NSWindow(contentViewController: tabs)
             window.styleMask = [.titled, .closable]
@@ -60,7 +62,9 @@ struct GeneralSettings: View {
     @Bindable var dictation: Dictation
     let download: GalicianDownload
     let notes: NoteStore
+    let history: HistorySync
     @AppStorage("syncNotes") private var syncNotes = false
+    @AppStorage("syncHistory") private var syncHistory = false
     @State private var openAtLogin = SMAppService.mainApp.status == .enabled
 
     var body: some View {
@@ -79,7 +83,7 @@ struct GeneralSettings: View {
             Section {
                 LabeledContent("Galician") { galicianStatus }
             } footer: {
-                Text("\(galicianHint) with the key for Galician. Its model is a separate \(GalicianModel.sizeText) download. Apart from syncing notes, if you turn it on, that’s the only time Recado goes online.")
+                Text("\(galicianHint) with the key for Galician. Its model is a separate \(GalicianModel.sizeText) download. Apart from iCloud, if you turn it on, that’s the only time Recado goes online.")
                     .foregroundStyle(.secondary)
             }
 
@@ -107,7 +111,18 @@ struct GeneralSettings: View {
                     Label("iCloud Drive isn’t available, so notes stay on this Mac for now.", systemImage: "exclamationmark.triangle")
                 }
             } footer: {
-                Text("Keeps your notes in a Recado folder in iCloud Drive, the same on your Mac, iPhone and iPad. Dictations in History stay on this Mac.")
+                Text("Keeps your notes in a Recado folder in iCloud Drive, the same on your Mac, iPhone and iPad.")
+                    .foregroundStyle(.secondary)
+            }
+
+            Section {
+                Toggle("Show history on iPhone and iPad", isOn: $syncHistory)
+                    .onChange(of: syncHistory) { history.update(after: .zero) }
+                if syncHistory, history.unavailable {
+                    Label("iCloud Drive isn’t available, so history stays on this Mac for now.", systemImage: "exclamationmark.triangle")
+                }
+            } footer: {
+                Text("Keeps a copy of everything you’ve dictated on this Mac in iCloud Drive, to read in Recado on your other devices. Turning it off removes the copy.")
                     .foregroundStyle(.secondary)
             }
 

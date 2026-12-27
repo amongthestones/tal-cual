@@ -76,23 +76,16 @@ enum Storage {
         try? text.write(to: replacements, atomically: true, encoding: .utf8)
     }
 
-    static let timestamp: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.dateFormat = "yyyy-MM-dd HH:mm"
-        return formatter
-    }()
-
     static let log = folder.appendingPathComponent("recado.log")
 
     /// State changes and errors, never the dictated text.
     static func appendToLog(_ message: String) {
-        append("[\(timestamp.string(from: Date()))] \(message)\n", to: log)
+        append("[\(HistoryEntry.timestamp.string(from: Date()))] \(message)\n", to: log)
     }
 
     /// One line per dictation: `[2026-10-30 09:12] text`.
     static func appendToHistory(_ text: String) {
-        append("[\(timestamp.string(from: Date()))] \(text)\n", to: history)
+        append("[\(HistoryEntry.timestamp.string(from: Date()))] \(text)\n", to: history)
     }
 
     private static func append(_ line: String, to file: URL) {
