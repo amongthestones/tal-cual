@@ -136,8 +136,6 @@ struct NotesView: View {
                 }
             }
         }
-        // Otherwise iOS holds back touches near the bottom edge, waiting for a swipe home.
-        .defersSystemGestures(on: .bottom)
         .sheet(isPresented: $settings) { SettingsView() }
         .alert("Something Went Wrong", isPresented: Binding(get: { dictation.problem != nil }, set: { if !$0 { dictation.problem = nil } })) {
         } message: {
@@ -312,7 +310,8 @@ struct TalkButton: View {
                 .allowsHitTesting(handsFree)
             }
             .padding(.horizontal, 20)
-            .padding(.bottom, 8)
+            // Clear of the bottom edge, where iOS holds touches back in case they're a swipe home.
+            .padding(.bottom, 16)
     }
 
     private var panel: some View {
