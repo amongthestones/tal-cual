@@ -9,10 +9,12 @@ final class SettingsWindowController {
     private let dictation: Dictation
     private let replacements = ReplacementsStore()
     private let galicianDownload = GalicianDownload()
+    private let notes: NoteStore
     private var window: NSWindow?
 
-    init(dictation: Dictation) {
+    init(dictation: Dictation, notes: NoteStore) {
         self.dictation = dictation
+        self.notes = notes
         galicianDownload.onInstalled = { [dictation] in
             Task { await dictation.loadGalician() }
         }
@@ -24,7 +26,7 @@ final class SettingsWindowController {
         if window == nil {
             let tabs = NSTabViewController()
             tabs.tabStyle = .toolbar
-            tabs.addTabViewItem(tab("General", symbol: "gearshape", GeneralSettings(dictation: dictation, download: galicianDownload).frame(width: 520, height: 500)))
+            tabs.addTabViewItem(tab("General", symbol: "gearshape", GeneralSettings(dictation: dictation, download: galicianDownload, notes: notes).frame(width: 520, height: 600)))
             tabs.addTabViewItem(tab("Replacements", symbol: "character.cursor.ibeam", ReplacementsSettings(store: replacements).frame(width: 520, height: 420)))
             let window = NSWindow(contentViewController: tabs)
             window.styleMask = [.titled, .closable]
@@ -57,6 +59,8 @@ final class SettingsWindowController {
 struct GeneralSettings: View {
     @Bindable var dictation: Dictation
     let download: GalicianDownload
+    let notes: NoteStore
+    @AppStorage("syncNotes") private var syncNotes = false
     @State private var openAtLogin = SMAppService.mainApp.status == .enabled
 
     var body: some View {
@@ -75,7 +79,7 @@ struct GeneralSettings: View {
             Section {
                 LabeledContent("Galician") { galicianStatus }
             } footer: {
-                Text("\(galicianHint) with the key for Galician. Its model is a separate \(GalicianModel.sizeText) download, the only time Recado goes online.")
+                Text("\(galicianHint) with the key for Galician. Its model is a separate \(GalicianModel.sizeText) download. Apart from syncing notes, if you turn it on, that’s the only time Recado goes online.")
                     .foregroundStyle(.secondary)
             }
 
@@ -90,6 +94,20 @@ struct GeneralSettings: View {
                 Toggle("Show a panel while listening", isOn: $dictation.showPanel)
             } footer: {
                 Text("Shows your voice level at the bottom of the screen, and says so when the microphone sends no sound.")
+                    .foregroundStyle(.secondary)
+            }
+
+            Section {
+                Toggle("Sync notes with iCloud", isOn: $syncNotes)
+                    .onChange(of: syncNotes) { _, on in
+                        if on { return _ = Task { await notes.startSync() } }
+                        do { try notes.stopSync() } catch { notes.problem = error.localizedDescription }
+                    }
+                if syncNotes, notes.sync == .unavailable {
+                    Label("iCloud Drive isn’t available, so notes stay on this Mac for now.", systemImage: "exclamationmark.triangle")
+                }
+            } footer: {
+                Text("Keeps your notes in a Recado folder in iCloud Drive, the same on your Mac, iPhone and iPad. Dictations in History stay on this Mac.")
                     .foregroundStyle(.secondary)
             }
 

@@ -63,6 +63,7 @@ final class Dictation {
 
     init(store: NoteStore) {
         self.store = store
+        store.log = { [weak self] in self?.log($0) }
         let transcriber = transcriber
         model = Task.detached(priority: .userInitiated) {
             try await transcriber.load(from: Bundle.main.resourceURL!.appending(path: "parakeet-ultra"))

@@ -5,6 +5,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let dictation = Dictation()
     private var statusMenu: StatusMenuController?
 
+    func applicationWillTerminate(_ notification: Notification) { statusMenu?.quitting() }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         // `--notes <folder>` opens the notes window on another folder, for checking it with sample notes
         // and a sample history.txt. `--history` opens it on History.

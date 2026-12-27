@@ -12,9 +12,9 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
 
     init(dictation: Dictation, notesFolder: URL = Storage.notes, history: URL = Storage.history) {
         self.dictation = dictation
-        settings = SettingsWindowController(dictation: dictation)
         panel = ListeningPanelController(dictation: dictation)
         notes = NotesWindowController(dictation: dictation, folder: notesFolder, history: history)
+        settings = SettingsWindowController(dictation: dictation, notes: notes.store)
         super.init()
         NSApp.mainMenu = MainMenu.make(target: self, newNote: #selector(newNote), settings: #selector(showSettings))
         let menu = NSMenu()
@@ -130,6 +130,8 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         entry.target = self
         return entry
     }
+
+    func quitting() { notes.store.saveNow() }
 
     @objc func newNote() {
         dictation.newNote()

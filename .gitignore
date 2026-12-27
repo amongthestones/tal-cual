@@ -2,3 +2,4 @@
 .build/
 dist/
 galician-test/
+scripts/*.provisionprofile

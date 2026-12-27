@@ -16,7 +16,7 @@ final class NotesWindowController: NSObject, NSWindowDelegate {
     enum Section { case notes, history }
 
     private let dictation: Dictation
-    private let store: NoteStore
+    let store: NoteStore
     private let history: HistoryStore
     private let model = Model()
     private var window: NSWindow?
@@ -26,6 +26,9 @@ final class NotesWindowController: NSObject, NSWindowDelegate {
         store = NoteStore(folder: folder)
         self.history = HistoryStore(file: history)
         super.init()
+        store.log = Storage.appendToLog
+        // Not for `--notes`, which looks at a sample folder, unless `--sync` asks to try sync with it.
+        if folder == Storage.notes || CommandLine.arguments.contains("--sync"), UserDefaults.standard.bool(forKey: "syncNotes") { Task { await store.startSync() } }
         dictation.onNote = { [weak self] in self?.add($0) }
         // With this window in front and no cursor in a note, there's nowhere to paste: make a note instead.
         dictation.wantsNote = { [weak self] in
@@ -81,13 +84,20 @@ final class NotesWindowController: NSObject, NSWindowDelegate {
 
     private func reload() {
         store.reload()
+        // iCloud may have been turned on since.
+        if store.sync == .unavailable { Task { await store.startSync() } }
         history.reload()
     }
 
     // Files may have changed while another app was in front.
     func windowDidBecomeKey(_ notification: Notification) { reload() }
 
-    func windowWillClose(_ notification: Notification) { NSApp.setActivationPolicy(.accessory) }
+    func windowDidResignKey(_ notification: Notification) { store.saveNow() }
+
+    func windowWillClose(_ notification: Notification) {
+        store.saveNow()
+        NSApp.setActivationPolicy(.accessory)
+    }
 }
 
 private struct NotesView: View {
@@ -154,6 +164,11 @@ private struct NotesView: View {
         } message: {
             Text(model.problem ?? "")
         }
+        .onChange(of: store.problem) {
+            guard let problem = store.problem else { return }
+            model.problem = problem
+            store.problem = nil
+        }
     }
 
     private var notesList: some View {
@@ -174,7 +189,9 @@ private struct NotesView: View {
         }
         .onDeleteCommand { if let note { delete(note) } }
         .overlay {
-            if store.notes.isEmpty {
+            if store.notes.isEmpty, store.sync == .starting {
+                ProgressView("Opening iCloud…")
+            } else if store.notes.isEmpty {
                 ContentUnavailableView("No Notes", systemImage: "waveform", description: Text("Choose New Note and talk."))
             } else if days.isEmpty {
                 ContentUnavailableView.search(text: search)

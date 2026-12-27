@@ -31,6 +31,12 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.amongthestones.recado
         TARGETED_DEVICE_FAMILY: "1,2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    entitlements:
+      path: Recado.entitlements
+      properties:
+        com.apple.developer.icloud-container-identifiers: [iCloud.com.amongthestones.recado]
+        com.apple.developer.ubiquity-container-identifiers: [iCloud.com.amongthestones.recado]
+        com.apple.developer.icloud-services: [CloudDocuments]
     info:
       path: Info.plist
       properties:
@@ -40,6 +46,12 @@ targets:
         NSMicrophoneUsageDescription: Recado listens while you hold the button and turns what you say into text on this device.
         UILaunchScreen: {}
         ITSAppUsesNonExemptEncryption: false
+        # Shows the synced notes as a Recado folder in iCloud Drive.
+        NSUbiquitousContainers:
+          iCloud.com.amongthestones.recado:
+            NSUbiquitousContainerIsDocumentScopePublic: true
+            NSUbiquitousContainerName: Recado
+            NSUbiquitousContainerSupportedFolderLevels: Any
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
     scheme: { testTargets: [RecadoUITests] }

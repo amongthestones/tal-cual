@@ -1,6 +1,6 @@
 # Recado for iPhone and iPad
 
-Press the button and talk, and what you said becomes a note. The speech model runs on the device, so it works offline and nothing you say is sent anywhere. English and Spanish are the languages tested. Galician is only in the Mac app.
+Press the button and talk, and what you said becomes a note. The speech model runs on the device, so it works offline. Nothing you say is sent anywhere, unless you turn on iCloud sync for your notes. English and Spanish are the languages tested. Galician is only in the Mac app.
 
 It isn't on the App Store or TestFlight: you build it with Xcode and install it on your own devices.
 
@@ -12,7 +12,7 @@ You need Xcode 26 or later, [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`
 
 1. Sign in to your Apple account in **Xcode > Settings > Accounts**.
 2. On the device, turn on **Settings > Privacy & Security > Developer Mode**, then connect it to the Mac.
-3. In `ios/project.yml`, change `DEVELOPMENT_TEAM` to your own team ID, and `PRODUCT_BUNDLE_IDENTIFIER` to a name of your own.
+3. In `ios/project.yml`, change `DEVELOPMENT_TEAM` to your own team ID, and `PRODUCT_BUNDLE_IDENTIFIER` to a name of your own. Syncing notes needs a paid team and an iCloud container of your own: replace `iCloud.com.amongthestones.recado` there and in `NoteStore.swift`. With a free account, delete the `entitlements` block; everything but sync works.
 4. From the top of the repo:
 
    ```sh
@@ -39,7 +39,7 @@ The first time you open the app after installing or updating it, the model takes
 
 ## Limits
 
-- Notes stay on each device. They don't sync with each other or with the Mac yet.
+- Notes stay on each device until you turn on **Sync Notes with iCloud** in Settings, on every device you want them on. History on the Mac doesn't sync.
 - There are no replacements yet; those are only in the Mac app.
 - iOS doesn't let a keyboard use the microphone, so Recado can't type into other apps. Copy and paste instead.
 

@@ -25,6 +25,8 @@ MACOS="$CONTENTS/MacOS"
 RESOURCES="$CONTENTS/Resources"
 SOURCE_ICON="$ROOT/Resources/AppIcon.png"
 ENTITLEMENTS="$ROOT/scripts/Recado.entitlements"
+# From make-icloud-profile.sh. Optional: only syncing notes needs it.
+PROFILE="$ROOT/scripts/Recado.provisionprofile"
 MODEL="$HOME/Library/Application Support/Recado/Models/parakeet-ultra"
 INSTALL=1
 RELEASE=0
@@ -138,6 +140,18 @@ cat > "$CONTENTS/Info.plist" <<EOF
 	<true/>
 	<key>NSHighResolutionCapable</key>
 	<true/>
+	<key>NSUbiquitousContainers</key>
+	<dict>
+		<key>iCloud.com.amongthestones.recado</key>
+		<dict>
+			<key>NSUbiquitousContainerIsDocumentScopePublic</key>
+			<true/>
+			<key>NSUbiquitousContainerName</key>
+			<string>Recado</string>
+			<key>NSUbiquitousContainerSupportedFolderLevels</key>
+			<string>Any</string>
+		</dict>
+	</dict>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Recado records your voice while you hold the dictation key and turns it into text on this Mac. Nothing is sent anywhere.</string>
 </dict>
@@ -146,6 +160,29 @@ EOF
 
 if [[ -z "$SIGN_ID" ]]; then
   SIGN_ID="$(security find-identity -v -p codesigning | sed -n 's/.*"\(Developer ID Application: [^"]*\)".*/\1/p' | head -1)"
+fi
+
+# iCloud needs Apple's profile inside the app. macOS won't open an app that asks
+# for iCloud without one, or with one from another team, so then it's left out.
+if [[ -f "$PROFILE" ]]; then
+  security cms -D -i "$PROFILE" > "$DIST/profile.plist" 2>/dev/null
+  TEAM="$(plutil -extract TeamIdentifier.0 raw "$DIST/profile.plist")"
+  rm -f "$DIST/profile.plist"
+  if [[ "$SIGN_ID" == "Developer ID Application:"*"($TEAM)" ]]; then
+    cp "$PROFILE" "$CONTENTS/embedded.provisionprofile"
+    cp "$ENTITLEMENTS" "$DIST/icloud.entitlements"
+    ENTITLEMENTS="$DIST/icloud.entitlements"
+    add() { /usr/libexec/PlistBuddy -c "Add :$1 $2" "$ENTITLEMENTS"; }
+    add com.apple.application-identifier "string $TEAM.$BUNDLE_ID"
+    add com.apple.developer.team-identifier "string $TEAM"
+    add com.apple.developer.icloud-container-environment "string Production"
+    for list in icloud-container-identifiers:iCloud.com.amongthestones.recado \
+                ubiquity-container-identifiers:iCloud.com.amongthestones.recado icloud-services:CloudDocuments; do
+      add "com.apple.developer.${list%%:*}" array
+      add "com.apple.developer.${list%%:*}:0" "string ${list#*:}"
+    done
+    echo "iCloud: on"
+  fi
 fi
 
 if [[ "$RELEASE" -eq 1 ]]; then

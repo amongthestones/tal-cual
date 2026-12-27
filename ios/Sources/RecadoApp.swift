@@ -5,6 +5,7 @@ import SwiftUI
     @State private var store: NoteStore
     @State private var dictation: Dictation
     @Environment(\.scenePhase) private var phase
+    @AppStorage("syncNotes") private var syncNotes = false
     @State private var permission = AVAudioApplication.shared.recordPermission
 
     init() {
@@ -22,6 +23,12 @@ import SwiftUI
             }
         }
             .onChange(of: phase, initial: true) {
+                if phase == .active {
+                    store.reload()
+                    if syncNotes { Task { await store.startSync() } }
+                } else {
+                    store.saveNow()
+                }
                 if phase == .active {
                     permission = AVAudioApplication.shared.recordPermission
                     dictation.appIsOpen(true)
@@ -87,7 +94,9 @@ struct NotesView: View {
                 }
             }
             .overlay {
-                if store.notes.isEmpty {
+                if store.notes.isEmpty, store.sync == .starting {
+                    ProgressView("Opening iCloud…")
+                } else if store.notes.isEmpty {
                     ContentUnavailableView("No Notes", systemImage: "waveform", description: Text("Hold the button and talk."))
                 } else if days.isEmpty {
                     ContentUnavailableView.search(text: search)
@@ -114,6 +123,11 @@ struct NotesView: View {
         .alert("Something Went Wrong", isPresented: Binding(get: { dictation.problem != nil }, set: { if !$0 { dictation.problem = nil } })) {
         } message: {
             Text(dictation.problem ?? "")
+        }
+        .onChange(of: store.problem) {
+            guard let problem = store.problem else { return }
+            dictation.problem = problem
+            store.problem = nil
         }
     }
 
@@ -160,6 +174,8 @@ struct NoteView: View {
             .onChange(of: text) {
                 do { try store.update(note, text: text) } catch { dictation.problem = error.localizedDescription }
             }
+            // It was changed on another device.
+            .onChange(of: note.text) { if note.text != text { text = note.text } }
             .navigationTitle("\(note.date.dayName), \(note.date.formatted(.dateTime.hour().minute()))")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -292,6 +308,8 @@ struct SettingsView: View {
     @Environment(Dictation.self) private var dictation
     @AppStorage("copy") private var copy = true
     @AppStorage("removeFillers") private var removeFillers = false
+    @AppStorage("syncNotes") private var syncNotes = false
+    @Environment(NoteStore.self) private var store
 
     var body: some View {
         NavigationStack {
@@ -301,10 +319,22 @@ struct SettingsView: View {
                     Toggle("Remove “Uh” and “Um”", isOn: $removeFillers)
                 }
                 Section {
+                    Toggle("Sync Notes with iCloud", isOn: $syncNotes)
+                        .onChange(of: syncNotes) { _, on in
+                            if on { return _ = Task { await store.startSync() } }
+                            do { try store.stopSync() } catch { store.problem = error.localizedDescription }
+                        }
+                    if syncNotes, store.sync == .unavailable {
+                        Label("iCloud Drive isn’t available, so notes stay on this device for now.", systemImage: "exclamationmark.triangle")
+                    }
+                } footer: {
+                    Text("Keeps your notes in a Recado folder in iCloud Drive, the same on your Mac, iPhone and iPad.")
+                }
+                Section {
                     LabeledContent("Model Loaded In", value: dictation.loadResult)
                     LabeledContent("Last Dictation", value: dictation.lastResult ?? "None yet")
                 } header: { Text("Speed Test") } footer: {
-                    Text("This test version keeps notes on this device only. Recordings are never saved or sent anywhere.")
+                    Text("Recordings are never saved or sent anywhere.")
                 }
             }
             .navigationTitle("Settings").navigationBarTitleDisplayMode(.inline)
