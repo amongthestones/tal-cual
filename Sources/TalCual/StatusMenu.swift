@@ -38,8 +38,8 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         case .transcribing: symbol = "ellipsis"
         case .problem: symbol = "exclamationmark.triangle"
         }
-        let image = NSImage(systemSymbolName: symbol, accessibilityDescription: "Recado")
-            ?? NSImage(systemSymbolName: "waveform", accessibilityDescription: "Recado")
+        let image = NSImage(systemSymbolName: symbol, accessibilityDescription: "Tal Cual")
+            ?? NSImage(systemSymbolName: "waveform", accessibilityDescription: "Tal Cual")
         image?.isTemplate = true
         item.button?.image = image
     }
@@ -87,12 +87,12 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
             case .inputMonitoring:
                 menu.addItem(action("Open Input Monitoring Settings…", #selector(openPrivacy)))
                 // macOS often applies this one only after a relaunch.
-                menu.addItem(action("Restart Recado", #selector(restart)))
+                menu.addItem(action("Restart Tal Cual", #selector(restart)))
             case .accessibility:
                 menu.addItem(action("Open Accessibility Settings…", #selector(openPrivacy)))
-                menu.addItem(action("Restart Recado", #selector(restart)))
+                menu.addItem(action("Restart Tal Cual", #selector(restart)))
             case .needsRestart:
-                menu.addItem(action("Restart Recado", #selector(restart)))
+                menu.addItem(action("Restart Tal Cual", #selector(restart)))
             case .noModel:
                 menu.addItem(disabled("Run scripts/install-model.sh, then try again"))
                 menu.addItem(action("Try Again", #selector(retry)))
@@ -116,7 +116,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         }
         menu.addItem(action("Settings…", #selector(showSettings), key: ","))
         menu.addItem(.separator())
-        menu.addItem(NSMenuItem(title: "Quit Recado", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+        menu.addItem(NSMenuItem(title: "Quit Tal Cual", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
     }
 
     private func disabled(_ title: String) -> NSMenuItem {

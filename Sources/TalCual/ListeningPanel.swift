@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// A small panel at the bottom of the screen while Recado listens. It never
+/// A small panel at the bottom of the screen while Tal Cual listens. It never
 /// takes the keyboard or the mouse, so the text still lands where the cursor is.
 @MainActor
 final class ListeningPanelController {

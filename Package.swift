@@ -2,12 +2,12 @@
 import PackageDescription
 
 let package = Package(
-    name: "Recado",
+    name: "TalCual",
     platforms: [
         .macOS(.v15)
     ],
     products: [
-        .executable(name: "Recado", targets: ["Recado"])
+        .executable(name: "TalCual", targets: ["TalCual"])
     ],
     dependencies: [
         .package(url: "https://github.com/FluidInference/FluidAudio.git", exact: "0.18.0"),
@@ -15,17 +15,17 @@ let package = Package(
     ],
     targets: [
         .executableTarget(
-            name: "Recado",
+            name: "TalCual",
             dependencies: [
                 .product(name: "FluidAudio", package: "FluidAudio"),
                 .product(name: "WhisperKit", package: "WhisperKit")
             ],
-            path: "Sources/Recado"
+            path: "Sources/TalCual"
         ),
         .testTarget(
-            name: "RecadoTests",
-            dependencies: ["Recado"],
-            path: "Tests/RecadoTests"
+            name: "TalCualTests",
+            dependencies: ["TalCual"],
+            path: "Tests/TalCualTests"
         )
     ],
     swiftLanguageModes: [.v5]

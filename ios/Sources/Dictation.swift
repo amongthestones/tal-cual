@@ -208,7 +208,7 @@ final class Dictation {
 
     /// Timings and errors, never what you dictated.
     private func log(_ line: String) {
-        let file = URL.documentsDirectory.appending(path: "recado.log")
+        let file = URL.documentsDirectory.appending(path: "talcual.log")
         let old = (try? String(contentsOf: file, encoding: .utf8)) ?? ""
         try? (old + "\(Date.now.ISO8601Format()) \(line)\n").write(to: file, atomically: true, encoding: .utf8)
     }

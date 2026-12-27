@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # Gets the signing profile that lets the Mac app use iCloud, once per developer
-# account: scripts/Recado.provisionprofile (not in git). package-app.sh puts it
-# in the app when it's there; without it Recado works, but can't sync notes.
+# account: scripts/TalCual.provisionprofile (not in git). package-app.sh puts it
+# in the app when it's there; without it Tal Cual works, but can't sync notes.
 #
 # Apple only hands these out for an Xcode app, so this makes an empty one with
-# Recado's app ID and keeps its profile. It needs XcodeGen, an Apple account in
+# Tal Cual's app ID and keeps its profile. It needs XcodeGen, an Apple account in
 # Xcode > Settings > Accounts, and a paid team.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-TEAM="${RECADO_TEAM_ID:-NMS9BRYX9R}"
-WORK="$(mktemp -d "${TMPDIR:-/tmp}/recado-profile.XXXXXX")"
+TEAM="${TALCUAL_TEAM_ID:-NMS9BRYX9R}"
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/talcual-profile.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 cd "$WORK"
 mkdir src
@@ -43,5 +43,5 @@ run() { "$@" > log.txt 2>&1 || { grep "error:" log.txt | sort -u >&2; exit 1; };
 run xcodebuild -scheme Empty -destination "generic/platform=macOS" -archivePath a.xcarchive -derivedDataPath dd \
   -allowProvisioningUpdates -allowProvisioningDeviceRegistration archive
 run xcodebuild -exportArchive -archivePath a.xcarchive -exportPath out -exportOptionsPlist export.plist -allowProvisioningUpdates
-cp out/Empty.app/Contents/embedded.provisionprofile "$ROOT/scripts/Recado.provisionprofile"
-echo "Saved: scripts/Recado.provisionprofile"
+cp out/Empty.app/Contents/embedded.provisionprofile "$ROOT/scripts/TalCual.provisionprofile"
+echo "Saved: scripts/TalCual.provisionprofile"

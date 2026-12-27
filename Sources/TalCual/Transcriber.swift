@@ -1,7 +1,7 @@
 import FluidAudio
 import Foundation
 
-/// Parakeet Ultra, loaded from Recado's own folder. `loadLocal` reads the files
+/// Parakeet Ultra, loaded from Tal Cual's own folder. `loadLocal` reads the files
 /// on disk and never downloads, so a missing model is an error, not a fetch.
 actor Transcriber {
     private let manager = AsrManager(config: .default)

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Recado
+@testable import TalCual
 
 @MainActor @Test func notesAreFilesAndFilesAreNotes() throws {
     let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)

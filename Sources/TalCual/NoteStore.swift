@@ -8,7 +8,7 @@ struct Note: Identifiable, Hashable {
 }
 
 /// One Markdown file per note, named by date. The files are the only copy; the list is read from them.
-/// With sync on, the files are in Recado's iCloud Drive folder instead of on this device.
+/// With sync on, the files are in Tal Cual's iCloud Drive folder instead of on this device.
 @MainActor @Observable
 final class NoteStore {
     enum Sync { case off, starting, on, unavailable }

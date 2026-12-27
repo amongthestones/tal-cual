@@ -2,7 +2,7 @@ import AppKit
 import Observation
 import SwiftUI
 
-/// The window with notes and history. Recado has no Dock icon until it opens, and loses it again when it closes.
+/// The window with notes and history. Tal Cual has no Dock icon until it opens, and loses it again when it closes.
 @MainActor
 final class NotesWindowController: NSObject, NSWindowDelegate {
     @MainActor @Observable
@@ -53,7 +53,7 @@ final class NotesWindowController: NSObject, NSWindowDelegate {
             host.sceneBridgingOptions = [.toolbars, .title]
             let window = NSWindow(contentViewController: host)
             window.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
-            window.title = "Recado"
+            window.title = "Tal Cual"
             window.isReleasedWhenClosed = false
             window.delegate = self
             window.setContentSize(NSSize(width: 860, height: 560))
@@ -274,7 +274,7 @@ private struct NotesView: View {
 
     private func nothingSelected(_ title: LocalizedStringKey, _ image: String) -> some View {
         ContentUnavailableView(title, systemImage: image)
-            .navigationTitle("Recado")
+            .navigationTitle("Tal Cual")
             .navigationSubtitle("")
     }
 

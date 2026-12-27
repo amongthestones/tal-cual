@@ -1,5 +1,5 @@
 import XCTest
-@testable import Recado
+@testable import TalCual
 
 final class TextRulesTests: XCTestCase {
     func testParseSkipsCommentsAndBadLines() {
@@ -60,7 +60,15 @@ final class TextRulesTests: XCTestCase {
 
     func testRemovesGalicianFillers() {
         let rules = TextRules(removeFillers: true)
-        XCTAssertEqual(rules.apply(to: "Pois, eh, non sei hum se vou"), "Pois, non sei se vou")
+        XCTAssertEqual(rules.apply(to: "Pois, eh, non sei, hum, se vou"), "Pois, non sei, se vou")
+        XCTAssertEqual(rules.apply(to: "Eh, non sei"), "Non sei")
+    }
+
+    func testKeepsEhAndHumWhenTheyAreWords() {
+        let rules = TextRules(removeFillers: true)
+        for text in ["No vengas tarde, ¿eh?", "Está bien, eh.", "The hum of the fridge, all night"] {
+            XCTAssertEqual(rules.apply(to: text), text)
+        }
     }
 
     func testKeepsWordsThatContainFillers() {

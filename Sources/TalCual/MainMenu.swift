@@ -1,7 +1,7 @@
 import AppKit
 
 /// The menus at the top of the screen, seen while the notes window is open. Their
-/// shortcuts (⌘C, ⌘Z, ⌘W…) work in every Recado window.
+/// shortcuts (⌘C, ⌘Z, ⌘W…) work in every Tal Cual window.
 @MainActor
 enum MainMenu {
     static func make(target: AnyObject, newNote: Selector, settings: Selector) -> NSMenu {
@@ -27,15 +27,15 @@ enum MainMenu {
 
         let main = NSMenu()
         for entry in [
-            menu("Recado", [
-                item("About Recado", #selector(NSApplication.orderFrontStandardAboutPanel(_:)), ""),
+            menu("Tal Cual", [
+                item("About Tal Cual", #selector(NSApplication.orderFrontStandardAboutPanel(_:)), ""),
                 .separator(),
                 item("Settings…", settings, ",", target: target),
                 .separator(),
-                item("Hide Recado", #selector(NSApplication.hide(_:)), "h"),
+                item("Hide Tal Cual", #selector(NSApplication.hide(_:)), "h"),
                 hideOthers,
                 .separator(),
-                item("Quit Recado", #selector(NSApplication.terminate(_:)), "q")
+                item("Quit Tal Cual", #selector(NSApplication.terminate(_:)), "q")
             ]),
             menu("File", [
                 item("New Note", newNote, "n", target: target),

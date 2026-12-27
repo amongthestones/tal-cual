@@ -1,5 +1,5 @@
 import XCTest
-@testable import Recado
+@testable import TalCual
 
 final class PressLogicTests: XCTestCase {
     func testHoldPastTheBeatStartsAndReleaseTranscribes() {

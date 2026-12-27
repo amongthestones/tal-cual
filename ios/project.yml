@@ -1,4 +1,4 @@
-name: Recado
+name: TalCual
 options:
   bundleIdPrefix: com.amongthestones
   deploymentTarget: { iOS: "26.0" }
@@ -9,11 +9,11 @@ settings:
     SWIFT_VERSION: "5.0"
     DEVELOPMENT_TEAM: NMS9BRYX9R
     CODE_SIGN_STYLE: Automatic
-    MARKETING_VERSION: "0.1"
-    CURRENT_PROJECT_VERSION: "1"
+    MARKETING_VERSION: "0.2"
+    CURRENT_PROJECT_VERSION: "2"
     ENABLE_USER_SCRIPT_SANDBOXING: NO
 targets:
-  Recado:
+  TalCual:
     type: application
     platform: iOS
     sources:
@@ -21,11 +21,11 @@ targets:
       - Assets.xcassets
       - ../Resources/AppIcon.icon
       # Shared with the Mac app, never copied.
-      - ../Sources/Recado/NoteStore.swift
-      - ../Sources/Recado/HistoryEntry.swift
-      - ../Sources/Recado/Recorder.swift
-      - ../Sources/Recado/TextRules.swift
-      - ../Sources/Recado/Transcriber.swift
+      - ../Sources/TalCual/NoteStore.swift
+      - ../Sources/TalCual/HistoryEntry.swift
+      - ../Sources/TalCual/Recorder.swift
+      - ../Sources/TalCual/TextRules.swift
+      - ../Sources/TalCual/Transcriber.swift
     dependencies: [{ package: FluidAudio }]
     settings:
       base:
@@ -33,7 +33,7 @@ targets:
         TARGETED_DEVICE_FAMILY: "1,2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     entitlements:
-      path: Recado.entitlements
+      path: TalCual.entitlements
       properties:
         com.apple.developer.icloud-container-identifiers: [iCloud.com.amongthestones.recado]
         com.apple.developer.ubiquity-container-identifiers: [iCloud.com.amongthestones.recado]
@@ -41,34 +41,34 @@ targets:
     info:
       path: Info.plist
       properties:
-        CFBundleDisplayName: Recado
+        CFBundleDisplayName: Tal Cual
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        NSMicrophoneUsageDescription: Recado listens while you hold the button and turns what you say into text on this device.
+        NSMicrophoneUsageDescription: Tal Cual listens while you hold the button and turns what you say into text on this device.
         UILaunchScreen: {}
         ITSAppUsesNonExemptEncryption: false
-        # Shows the synced notes as a Recado folder in iCloud Drive.
+        # Shows the synced notes as a Tal Cual folder in iCloud Drive.
         NSUbiquitousContainers:
           iCloud.com.amongthestones.recado:
             NSUbiquitousContainerIsDocumentScopePublic: true
-            NSUbiquitousContainerName: Recado
+            NSUbiquitousContainerName: Tal Cual
             NSUbiquitousContainerSupportedFolderLevels: Any
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
-    scheme: { testTargets: [RecadoUITests] }
+    scheme: { testTargets: [TalCualUITests] }
     postCompileScripts:
       # The model scripts/install-model.sh put on this Mac goes inside the app, so it never downloads anything.
       - name: Copy speech model
         basedOnDependencyAnalysis: false
         script: |
-          SRC="$HOME/Library/Application Support/Recado/Models/parakeet-ultra"
+          SRC="$HOME/Library/Application Support/Tal Cual/Models/parakeet-ultra"
           [ -d "$SRC/Encoder.mlmodelc" ] || { echo "error: run scripts/install-model.sh first"; exit 1; }
           rsync -a --delete "$SRC/" "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/parakeet-ultra/"
-  RecadoUITests:
+  TalCualUITests:
     type: bundle.ui-testing
     platform: iOS
     sources: [UITests]
-    dependencies: [{ target: Recado }]
+    dependencies: [{ target: TalCual }]
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES

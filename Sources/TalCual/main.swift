@@ -18,7 +18,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if sample != nil { statusMenu?.showNotes() }
         if arguments.contains("--history") { statusMenu?.showHistory() }
         dictation.start()
-        // `open Recado.app --args --settings 1` opens straight to a Settings tab, for checking the window.
+        // `open Tal Cual.app --args --settings 1` opens straight to a Settings tab, for checking the window.
         if let flag = CommandLine.arguments.firstIndex(of: "--settings") {
             let next = CommandLine.arguments.dropFirst(flag + 1).first
             statusMenu?.openSettings(tab: next.flatMap(Int.init) ?? 0)
@@ -40,6 +40,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 }
 
+// Before anything opens a file: this may bring them over from the app's old name.
+Storage.prepare()
 MainActor.assumeIsolated {
     let app = NSApplication.shared
     let delegate = AppDelegate()

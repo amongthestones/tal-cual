@@ -1,10 +1,10 @@
-# Recado for iPhone and iPad
+# Tal Cual for iPhone and iPad
 
 Press the button and talk, and what you said becomes a note. The speech model runs on the device, so it works offline. Nothing you say is sent anywhere, unless you turn on iCloud sync for your notes. English and Spanish are the languages tested. Galician is only in the Mac app.
 
 It isn't on the App Store or TestFlight: you build it with Xcode and install it on your own devices.
 
-<img src="../docs/iphone.png" alt="Recado on the iPhone: notes grouped by day, a search field and the talk button" width="280">
+<img src="../docs/iphone.png" alt="Tal Cual on the iPhone: notes grouped by day, a search field and the talk button" width="280">
 
 ## Install it
 
@@ -18,8 +18,8 @@ You need Xcode 26 or later, [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`
    ```sh
    ./scripts/install-model.sh    # once; skip it if you've built the Mac app
    cd ios
-   xcodegen                      # makes Recado.xcodeproj; run it again after changing project.yml
-   open Recado.xcodeproj
+   xcodegen                      # makes TalCual.xcodeproj; run it again after changing project.yml
+   open TalCual.xcodeproj
    ```
 
 5. Choose your device at the top of the Xcode window and press **Run** (⌘R). The speech model (about 600 MB) goes inside the app, so the first install takes a while.
@@ -42,15 +42,15 @@ The first time you open the app after installing or updating it, the model takes
 
 - Notes stay on each device until you turn on **Sync Notes with iCloud** in Settings, on every device you want them on.
 - There are no replacements yet; those are only in the Mac app.
-- iOS doesn't let a keyboard use the microphone, so Recado can't type into other apps. Copy and paste instead.
+- iOS doesn't let a keyboard use the microphone, so Tal Cual can't type into other apps. Copy and paste instead.
 
 ## Working on it
 
-`Recorder.swift`, `TextRules.swift`, `Transcriber.swift`, `NoteStore.swift` and `HistoryEntry.swift` are shared with the Mac app and live in `../Sources/Recado`. The icon is shared too.
+`Recorder.swift`, `TextRules.swift`, `Transcriber.swift`, `NoteStore.swift` and `HistoryEntry.swift` are shared with the Mac app and live in `../Sources/TalCual`. The icon is shared too.
 
 | File | Job |
 |---|---|
-| `Sources/RecadoApp.swift` | The screens and the talk button |
+| `Sources/TalCualApp.swift` | The screens and the talk button |
 | `Sources/Dictation.swift` | Microphone, model and saving the note |
 | `Sources/MacHistory.swift` | History from the Mac |
 | `UITests/HistoryTests.swift` | Opening a dictation from the Mac, with a sample file |
@@ -60,4 +60,4 @@ The first time you open the app after installing or updating it, the model takes
 
 The simulators listen through the Mac's microphone, so the tests may record a few seconds of the room.
 
-Notes are Markdown files in the app's Documents folder, named by date. `recado.log`, next to them, holds timings and errors, never what you said. The exception is a clip timed with `time-model.sh`, whose text is logged.
+Notes are Markdown files in the app's Documents folder, named by date. `talcual.log`, next to them, holds timings and errors, never what you said. The exception is a clip timed with `time-model.sh`, whose text is logged.

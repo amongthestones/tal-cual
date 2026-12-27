@@ -11,7 +11,9 @@ struct TextRules {
     var replacements: [Replacement] = []
     var removeFillers = false
 
-    static let fillers = ["uh", "uhh", "um", "umm", "uhm", "erm", "hmm", "eh", "ehm", "hum"]
+    static let fillers = ["uh", "uhh", "um", "umm", "uhm", "erm", "hmm", "ehm"]
+    /// Also words ("¿eh?", "the hum of the fridge"), so these only go when set off on both sides: "Pois, eh, non sei".
+    static let fillersBetweenPauses = ["eh", "hum"]
 
     private static let letterBefore = "(?<![\\p{L}\\p{N}])"
     private static let letterAfter = "(?![\\p{L}\\p{N}])"
@@ -61,7 +63,9 @@ struct TextRules {
     /// Drops "uh", "um" and the like with the comma or space after them, and
     /// capitalizes the next word when the filler started a sentence.
     static func removingFillers(from text: String) -> String {
-        let pattern = letterBefore + "(?:" + fillers.joined(separator: "|") + ")" + letterAfter + ",?\\s*"
+        let anywhere = letterBefore + "(?:" + fillers.joined(separator: "|") + ")" + letterAfter
+        let betweenPauses = "(?:^|(?<=[,.!?…]\\s))(?:" + fillersBetweenPauses.joined(separator: "|") + ")(?=,)"
+        let pattern = "(?:" + anywhere + "|" + betweenPauses + "),?\\s*"
         guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else { return text }
         var result = text
         let matches = regex.matches(in: text, range: NSRange(text.startIndex..., in: text))

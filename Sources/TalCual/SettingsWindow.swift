@@ -83,14 +83,14 @@ struct GeneralSettings: View {
             Section {
                 LabeledContent("Galician") { galicianStatus }
             } footer: {
-                Text("\(galicianHint) with the key for Galician. Its model is a separate \(GalicianModel.sizeText) download. Apart from iCloud, if you turn it on, that’s the only time Recado goes online.")
+                Text("\(galicianHint) with the key for Galician. Its model is a separate \(GalicianModel.sizeText) download. Apart from iCloud, if you turn it on, that’s the only time Tal Cual goes online.")
                     .foregroundStyle(.secondary)
             }
 
             Section {
                 Toggle("Remove “uh” and “um”", isOn: $dictation.removeFillers)
             } footer: {
-                Text("Takes out uh, um, erm, hmm, eh and hum. Nothing else in what you said is changed.")
+                Text("Takes out uh, um, erm, hmm and ehm, and eh or hum between commas (“¿eh?” stays). Nothing else in what you said is changed.")
                     .foregroundStyle(.secondary)
             }
 
@@ -111,7 +111,7 @@ struct GeneralSettings: View {
                     Label("iCloud Drive isn’t available, so notes stay on this Mac for now.", systemImage: "exclamationmark.triangle")
                 }
             } footer: {
-                Text("Keeps your notes in a Recado folder in iCloud Drive, the same on your Mac, iPhone and iPad.")
+                Text("Keeps your notes in a Tal Cual folder in iCloud Drive, the same on your Mac, iPhone and iPad.")
                     .foregroundStyle(.secondary)
             }
 
@@ -122,7 +122,7 @@ struct GeneralSettings: View {
                     Label("iCloud Drive isn’t available, so history stays on this Mac for now.", systemImage: "exclamationmark.triangle")
                 }
             } footer: {
-                Text("Keeps a copy of everything you’ve dictated on this Mac in iCloud Drive, to read in Recado on your other devices. Turning it off removes the copy.")
+                Text("Keeps a copy of everything you’ve dictated on this Mac in iCloud Drive, to read in Tal Cual on your other devices. Turning it off removes the copy.")
                     .foregroundStyle(.secondary)
             }
 
@@ -222,14 +222,14 @@ struct ReplacementsSettings: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("For names and words Recado gets wrong. Whole words only; capitals on the left don't matter. Changes apply to the next dictation.")
+            Text("For names and words Tal Cual gets wrong. Whole words only; capitals on the left don't matter. Changes apply to the next dictation.")
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
 
             VStack(spacing: 0) {
                 Table(store.rows, selection: $selection) {
-                    TableColumn("Recado writes") { row in
-                        TextField("Recado writes", text: store.binding(for: row.id, \.heard))
+                    TableColumn("Tal Cual writes") { row in
+                        TextField("Tal Cual writes", text: store.binding(for: row.id, \.heard))
                             .labelsHidden()
                     }
                     TableColumn("You want") { row in

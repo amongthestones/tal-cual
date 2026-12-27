@@ -29,7 +29,7 @@ final class Dictation {
             case .microphone: "Needs microphone access"
             case .inputMonitoring: "Needs Input Monitoring"
             case .accessibility: "Needs Accessibility"
-            case .needsRestart: "Restart Recado to finish setup"
+            case .needsRestart: "Restart Tal Cual to finish setup"
             case .noModel: "Model not found"
             case .modelFailed(let reason): "Model didn't load: \(reason)"
             case .microphoneFailed: "Microphone didn't start"
@@ -95,7 +95,6 @@ final class Dictation {
     }
 
     func start() {
-        Storage.prepare()
         // Try Again calls this again; keep one watcher, since its event tap
         // holds an unretained pointer to it.
         let watcher = keyWatcher ?? KeyWatcher { [weak self] event in
@@ -194,7 +193,7 @@ final class Dictation {
                 guard self.keyboardReady() else { return }
                 timer.invalidate()
                 self.permissionTimer = nil
-                // The permissions arrived while Recado was running; a tap made
+                // The permissions arrived while Tal Cual was running; a tap made
                 // earlier may be deaf, so make a fresh one.
                 self.keyWatcher?.restart()
                 self.state = .loading
@@ -340,10 +339,10 @@ enum Permissions {
         }
     }
 
-    /// Input Monitoring lets Recado see the key.
+    /// Input Monitoring lets Tal Cual see the key.
     static var hasInputMonitoring: Bool { CGPreflightListenEventAccess() }
 
-    /// Accessibility lets Recado press ⌘V. `AXIsProcessTrusted` updates as soon
+    /// Accessibility lets Tal Cual press ⌘V. `AXIsProcessTrusted` updates as soon
     /// as the switch is turned on, without a relaunch.
     static var hasAccessibility: Bool { AXIsProcessTrusted() || CGPreflightPostEventAccess() }
 

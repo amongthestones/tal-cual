@@ -1,7 +1,7 @@
 import AVFoundation
 import SwiftUI
 
-@main struct RecadoApp: App {
+@main struct TalCualApp: App {
     @State private var store: NoteStore
     @State private var dictation: Dictation
     @State private var history = MacHistory()
@@ -51,8 +51,8 @@ struct AllowRecordingView: View {
             Label("Allow Recording", systemImage: "mic.fill")
         } description: {
             Text(permission == .denied
-                ? "The microphone is turned off for Recado. Turn it on in Settings to start talking."
-                : "Recado only listens while you hold the button. It writes down what you say on this device and doesn’t keep the recording.")
+                ? "The microphone is turned off for Tal Cual. Turn it on in Settings to start talking."
+                : "Tal Cual only listens while you hold the button. It writes down what you say on this device and doesn’t keep the recording.")
         }
         .safeAreaInset(edge: .bottom) {
             Button {
@@ -94,7 +94,7 @@ struct NotesView: View {
             Group {
                 if showsHistory { historyList } else { notesList }
             }
-            .navigationTitle("Recado")
+            .navigationTitle("Tal Cual")
             .navigationBarTitleDisplayMode(.inline)
             .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always))
             .toolbar {
@@ -389,7 +389,7 @@ struct SettingsView: View {
                         Label("iCloud Drive isn’t available, so notes stay on this device for now.", systemImage: "exclamationmark.triangle")
                     }
                 } footer: {
-                    Text("Keeps your notes in a Recado folder in iCloud Drive, the same on your Mac, iPhone and iPad.")
+                    Text("Keeps your notes in a Tal Cual folder in iCloud Drive, the same on your Mac, iPhone and iPad.")
                 }
                 Section {
                     LabeledContent("Model Loaded In", value: dictation.loadResult)
